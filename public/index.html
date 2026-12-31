@@ -43,7 +43,18 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .door:after{content:"";position:absolute;right:9px;top:28px;width:7px;height:7px;border-radius:9px;background:var(--wheat)}
 .ground{height:18px;background:var(--snow);border-radius:9px;margin:0 -8px}
 #empty{padding:36px 0;color:var(--ink2)}
-#under{margin-top:14px}
+#under{margin-top:14px}#verse{width:100%;margin-top:8px}
+#verseText{white-space:pre-line;font-size:21px;line-height:1.5;margin:0 0 16px}#verseTabs{margin-bottom:14px}#verseTabs button{flex:0 1 auto}#verseTabs [aria-pressed=true]{background:var(--snow);color:#12383d}textarea{font:inherit;color:inherit;background:var(--deep);border:2px solid #3c686c;border-radius:10px;width:100%;min-height:180px;padding:10px 14px}
+#mine{background:var(--wheat);color:#2b2005;border-radius:10px;padding:10px 14px;font-weight:600;margin:0 0 12px}
+#notice{background:#ff9ec4;color:#3d0a20;border-radius:10px;padding:10px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:center}#notice span{flex:1}#notice button{background:#3d0a20;color:#fff}
+.warn{background:#ff9ec4;color:#3d0a20;border-radius:10px;padding:10px 14px;margin:0;font-weight:600}
+#leaders{margin:28px 0 0}#sorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}#sorts button{padding:6px 4px;font-size:15px}
+#sorts [aria-pressed=true]{background:var(--snow);color:#12383d}
+.lead{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:10px 0;border-top:2px solid #2d5a5e}
+.lead>b{font:700 20px Unbounded,system-ui}.lead .nm{font-weight:600;overflow-wrap:anywhere}.lead .val{font:700 18px Unbounded,system-ui}
+.lead small{grid-column:2/4;font-size:14px;color:var(--ink2)}.lead i{grid-column:2/4;height:8px;border-radius:8px;background:var(--wheat);min-width:4px}
+#who button{flex:0 1 auto;border:3px solid transparent;overflow-wrap:anywhere}#who [aria-pressed=true]{background:var(--snow);color:#12383d;border-color:var(--wheat)}
+.set{display:grid;gap:12px;padding-bottom:12px}
 #sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0}
 #sum b{display:block;font:700 24px/1.2 Unbounded,system-ui}#sum span{font-size:14px;color:var(--ink2)}
 details{border-top:2px solid #2d5a5e;padding:6px 0}summary{cursor:pointer;padding:10px 0;font-weight:600}details p{margin:0 0 12px}
@@ -66,25 +77,43 @@ dialog::backdrop{background:#061517b8}
   <section id="app" hidden>
     <header><h1>Посіваємо</h1><button class="main" id="invite">Покликати друзів</button></header>
     <p id="sync" role="status">Підключаюсь…</p>
+    <div id="notice" role="alert" hidden><span id="noticeText"></span><button id="noticeOk">Ясно</button></div>
+    <p id="mine"></p>
     <nav id="tabs" aria-label="Під'їзди"></nav>
     <div id="house"></div>
     <div id="under" class="row"><button id="edit">Змінити під'їзд</button></div>
+    <button id="verse" class="main">Посівалка</button>
+    <section id="leaders"><h2>Лідери</h2><div id="sorts"></div><div id="board"></div></section>
     <div id="sum"></div>
     <details><summary>Останні записи</summary><div id="log"></div></details>
-    <details><summary>Що казати</summary><p>Сію, сію, посіваю,<br>З Новим роком вас вітаю!<br>На щастя, на здоров'я,<br>На Новий рік,<br>Щоб уродило краще, ніж торік:<br>Жито, пшениця<br>І всяка пашниця!</p></details>
+    <details><summary>Друзі та налаштування</summary><div class="set">
+      <label>Посилання на нашу кімнату: за ним відкриється все записане<input id="link" readonly></label><button id="copy">Скопіювати посилання</button>
+      <form id="friendForm"><label>Друг без телефону<input id="friend" maxlength="20" required placeholder="Ім'я"></label><button>Додати друга</button></form>
+      <form id="renameForm"><label>Моє ім'я<input id="rename" maxlength="20" required></label><button>Змінити ім'я</button></form>
+      <button id="fresh">Почати з нуля в новій кімнаті</button>
+    </div></details>
   </section>
 </main>
 
 <dialog id="flatDlg" aria-labelledby="flatTitle">
   <div class="top"><h2 id="flatTitle"></h2><button type="button" data-close>Закрити</button></div>
   <form id="flatForm">
+    <div id="whoBox"><label id="whoLbl">Хто заходив</label><div id="who" class="row" role="group" aria-labelledby="whoLbl"></div></div>
     <div id="states"></div>
     <label>Скільки дали, грн<input id="money" type="number" inputmode="numeric" min="0" max="99999"></label>
     <div class="row" id="quick"></div>
     <button type="button" id="sweet" aria-pressed="false">🍬 Дали солодощі</button>
     <label>Нотатка<input id="note" maxlength="60" placeholder="Напр.: злий пес"></label>
+    <p class="warn" id="flatWarn" role="alert" hidden></p>
     <div class="row"><button type="button" id="clear">Очистити</button><button class="main">Зберегти</button></div>
   </form>
+</dialog>
+
+<dialog id="verseDlg" aria-labelledby="verseTitle">
+  <div class="top"><h2 id="verseTitle">Посівалка</h2><button type="button" data-close>Закрити</button></div>
+  <div id="verseTabs" class="row"></div>
+  <p id="verseText"></p>
+  <form id="verseForm" hidden><label>Встав свою посівалку, вона збережеться на цьому телефоні<textarea id="ownVerse" maxlength="3000"></textarea></label><button class="main">Зберегти</button></form>
 </dialog>
 
 <dialog id="houseDlg" aria-labelledby="houseTitle">
@@ -93,6 +122,7 @@ dialog::backdrop{background:#061517b8}
     <div class="row"><label>Будинок<input id="hName" maxlength="24" required placeholder="Напр.: Миру 12"></label><label>Під'їзд<input id="hEnt" type="number" inputmode="numeric" min="1" max="50" required></label></div>
     <div class="row"><label>Поверхів<input id="hFloors" type="number" inputmode="numeric" min="1" max="30" required></label><label>Квартир на поверсі<input id="hPer" type="number" inputmode="numeric" min="1" max="8" required></label></div>
     <div class="row"><label>Перша квартира<input id="hFirst" type="number" inputmode="numeric" min="1" max="2000" required></label><label>З якого поверху<input id="hFrom" type="number" inputmode="numeric" min="1" max="5" required></label></div>
+    <p class="warn" id="houseWarn" role="alert" hidden></p>
     <div class="row"><button type="button" id="del">Видалити</button><button class="main">Зберегти</button></div>
   </form>
 </dialog>
@@ -111,16 +141,16 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdef
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-let me = load('me', null), room = null, server = {}, pending = {}, state = {}, cur = null, flat = null, pick = '', editing = null, busy = false, shown = '', confirmDel = false;
+let me = load('me', null), room = null, server = {}, pending = {}, state = {}, cur = null, flat = null, pick = '', editing = null, busy = false, shown = '', confirmDel = false, base = {}, by = '', openT = 0, armed = '', sort = load('sort', 'money');
 
 /* ---------- синхронізація ---------- */
 const overlay = () => {
   state = { ...server };
   for (const [k, v] of Object.entries(pending)) v === null ? delete state[k] : state[k] = v;
-  save('data:' + room, server); save('wait:' + room, pending);
+  save('data:' + room, server); save('wait:' + room, pending); save('base:' + room, base);
   render();
 };
-const put = changes => { Object.assign(pending, changes); overlay(); sync(); };
+const put = changes => { for (const k in changes) if (!(k in pending)) base[k] = server[k]?.t || 0; Object.assign(pending, changes); overlay(); sync(); };
 async function api(set) {
   const r = await fetch('/api/room?room=' + room, { signal: AbortSignal.timeout(10000),
     ...(set && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ set }) }) });
@@ -131,17 +161,29 @@ async function api(set) {
 async function sync() {
   if (busy || !room || !me) return;
   busy = true;
+  const r = room, got = await api().catch(e => e);
+  if (r !== room) { busy = false; return sync(); }
   try {
-    server = await api();
-    // поки ми були без мережі, друг міг записати новіше: тоді лишаємо його запис
-    for (const [k, v] of Object.entries(pending)) if (v && server[k] && server[k].t > v.t) delete pending[k];
+    if (got instanceof Error) throw got;
+    server = got;
+    // поки ми були без мережі, друг міг записати ту саму квартиру: його «Посіяли» не затираємо
+    for (const [k, v] of Object.entries(pending)) {
+      const o = server[k];
+      if (!v || !o || o.t === v.t || o.t === base[k]) continue;
+      if (k[0] === 'f' ? o.s === 'done' || (v.s !== 'done' && o.t > v.t) : o.t > v.t) {
+        delete pending[k]; delete base[k];
+        if (k[0] === 'f' && v.s === 'done') tell(`Кв. ${k.split(':')[2]} вже записав ${o.who}: ${gain(o)}. Твій запис (${gain(v)}) не додано. Якщо треба, відкрий квартиру і виправ.`);
+      }
+    }
     const batch = Object.entries(pending).slice(0, 400);
     if (batch.length) {
-      server = await api(Object.fromEntries(batch));
-      for (const [k, v] of batch) if (pending[k] === v) delete pending[k];
+      const fresh = await api(Object.fromEntries(batch));
+      if (r !== room) { busy = false; return sync(); }
+      server = fresh;
+      for (const [k, v] of batch) { if (pending[k] === v) { delete pending[k]; delete base[k]; } else base[k] = v?.t || 0; }
     }
     overlay(); note();
-  } catch (e) { note(e.message); }
+  } catch (e) { if (r === room) note(e.message); }
   busy = false;
 }
 function note(err) {
@@ -152,7 +194,52 @@ function note(err) {
     : err ? `Немає зв'язку. ${n ? 'Не відправлено записів: ' + n + ', надішлю сам' : 'Показую останнє, що було'}`
     : 'Разом: ' + people().join(', ');
 }
-const people = () => Object.keys(state).filter(k => k[0] === 'p').map(k => state[k].name).sort();
+const tell = t => { const n = $('noticeText'); n.textContent = $('notice').hidden ? t : n.textContent + ' ' + t; $('notice').hidden = false; };
+$('noticeOk').onclick = () => $('notice').hidden = true;
+
+/* ---------- рахунок ---------- */
+const uah = v => Math.max(0, Math.round(+v.sum || 0));
+const gain = v => [uah(v) && uah(v) + ' ₴', v.sweet && 'солодощі'].filter(Boolean).join(' і ') || 'без подарунків';
+function players() {
+  const list = Object.entries(state).filter(([k]) => k[0] === 'p').map(([k, v]) => ({ id: k.slice(2), name: String(v.name) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'uk') || a.id.localeCompare(b.id));
+  const seen = {};
+  // двоє з однаковим іменем: другий стає «Ім'я (2)»
+  return list.map(p => { const n = seen[p.name] = (seen[p.name] || 0) + 1; return { ...p, name: n > 1 ? `${p.name} (${n})` : p.name }; });
+}
+const people = () => players().map(p => p.name);
+const flatsList = () => Object.entries(state).filter(([k, v]) => k[0] === 'f' && S[v.s] && state['b:' + k.split(':')[1]]);
+// старі записи без by зараховуємо за іменем того, хто записав
+const owner = (v, ps) => ps.find(p => p.id === v.by) || ps.find(p => p.name === v.who);
+function scores() {
+  const ps = players(), out = new Map(ps.map(p => [p.id, { ...p, money: 0, sweet: 0, flats: 0 }]));
+  for (const [, v] of flatsList()) {
+    if (v.s !== 'done') continue;
+    const id = owner(v, ps)?.id || '?' + v.who;
+    if (!out.has(id)) out.set(id, { id, name: v.who, money: 0, sweet: 0, flats: 0 });
+    const x = out.get(id); x.money += uah(v); x.sweet += v.sweet ? 1 : 0; x.flats++;
+  }
+  return [...out.values()];
+}
+const KIND = { money: ['Гроші', n => n + ' ₴'], sweet: ['Солодощі', n => n + ' 🍬'], flats: ['Квартири', n => String(n)] };
+// однаковий рахунок = однакове місце
+const rank = (list, x, k) => 1 + list.filter(o => o[k] > x[k]).length;
+const line = x => `${x.money} ₴ · 🍬 ${x.sweet} · квартир: ${x.flats}`;
+function renderBoard() {
+  const list = scores(), max = Math.max(1, ...list.map(x => x[sort])), my = list.find(x => x.id === me.id);
+  $('mine').textContent = my ? `Мій рахунок: ${line(my)}` : '';
+  for (const b of $('sorts').children) b.setAttribute('aria-pressed', b.dataset.k === sort);
+  list.sort((a, b) => b[sort] - a[sort] || b.money - a.money || b.sweet - a.sweet || b.flats - a.flats || a.name.localeCompare(b.name, 'uk'));
+  $('board').replaceChildren(...list.map(x => {
+    const n = rank(list, x, sort), bar = el('i'); bar.style.width = x[sort] / max * 100 + '%';
+    const row = el('div', { className: 'lead' }, el('b', { textContent: x[sort] ? (n === 1 ? '👑' : n) : '–' }),
+      el('span', { className: 'nm', textContent: x.name + (x.id === me.id ? ' (я)' : '') }), el('span', { className: 'val', textContent: KIND[sort][1](x[sort]) }),
+      el('small', { textContent: line(x) }));
+    if (x[sort]) row.append(bar);
+    return row;
+  }));
+}
+$('sorts').append(...Object.entries(KIND).map(([k, v]) => { const b = el('button', { textContent: v[0], onclick: () => { sort = k; save('sort', k); renderBoard(); } }); b.dataset.k = k; return b; }));
 
 /* ---------- екран ---------- */
 const houses = () => Object.entries(state).filter(([k]) => k[0] === 'b').map(([k, v]) => ({ id: k.slice(2), ...v }))
@@ -166,6 +253,7 @@ function render() {
   shown = sig;
   const hs = houses();
   if (!hs.some(h => h.id === cur)) cur = hs[0]?.id ?? null;
+  save('cur:' + room, cur);
   const h = hs.find(x => x.id === cur);
   const x = $('tabs').scrollLeft;
   $('tabs').replaceChildren(...hs.map(b => {
@@ -197,14 +285,14 @@ function render() {
     if (focus) $('house').querySelector(`[data-flat="${focus}"]`)?.focus({ preventScroll: true });
   }
 
-  const flats = Object.entries(state).filter(([k, v]) => k[0] === 'f' && S[v.s] && state['b:' + k.split(':')[1]]);
-  const done = flats.filter(([, v]) => v.s === 'done'), money = done.reduce((a, [, v]) => a + (+v.sum || 0), 0), ppl = people().length || 1, sweets = done.filter(([, v]) => v.sweet).length;
-  $('sum').replaceChildren(...[[done.length, 'посіяли квартир' + (sweets ? `, солодощі: ${sweets}` : '')], [money + ' ₴', 'разом'], [Math.floor(money / ppl) + ' ₴', `кожному, якщо на ${ppl}`]]
+  renderBoard();
+  const ps = players(), flats = flatsList(), done = flats.filter(([, v]) => v.s === 'done');
+  $('sum').replaceChildren(...[[done.reduce((a, [, v]) => a + uah(v), 0) + ' ₴', 'разом грошей'], [done.filter(([, v]) => v.sweet).length, 'разом солодощів'], [done.length, 'разом квартир']]
     .map(([a, b]) => el('div', {}, el('b', { textContent: a }), el('span', { textContent: b }))));
   $('log').replaceChildren(...flats.sort((a, b) => b[1].t - a[1].t).slice(0, 30).map(([k, v]) => {
     const [, b, n] = k.split(':');
     return el('div', {}, el('b', { textContent: `Кв. ${n}: ${S[v.s].full}` }),
-      ` ${v.sum ? v.sum + ' ₴ ' : ''}${v.sweet ? '🍬 ' : ''}${v.note ? '(' + v.note + ') ' : ''}· ${title(state['b:' + b])} · ${v.who}, ${new Date(v.t).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })}`);
+      ` ${v.sum ? v.sum + ' ₴ ' : ''}${v.sweet ? '🍬 ' : ''}${v.note ? '(' + v.note + ') ' : ''}· ${title(state['b:' + b])} · ${owner(v, ps)?.name || v.who}, ${new Date(v.t).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })}`);
   }));
   if (!flats.length) $('log').textContent = 'Поки порожньо.';
 }
@@ -213,26 +301,89 @@ function render() {
 function setPick(s) { pick = s; for (const b of $('states').children) b.setAttribute('aria-pressed', b.dataset.s === s); }
 const setSweet = on => $('sweet').setAttribute('aria-pressed', on);
 const isSweet = () => $('sweet').getAttribute('aria-pressed') === 'true';
+function setBy(id) { by = id; for (const b of $('who').children) b.setAttribute('aria-pressed', b.dataset.id === id); }
+function warn(t) { $('flatWarn').textContent = t || ''; $('flatWarn').hidden = !t; if (t) $('flatWarn').scrollIntoView({ block: 'nearest' }); }
+function fillFlat(v) {
+  const ps = players();
+  $('who').replaceChildren(...ps.map(p => { const b = el('button', { type: 'button', textContent: p.name + (p.id === me.id ? ' (я)' : ''), onclick: () => setBy(p.id) }); b.dataset.id = p.id; return b; }));
+  $('whoBox').hidden = ps.length < 2;
+  // правка чужого запису не забирає його собі
+  setBy(v.s === 'done' && owner(v, ps)?.id || me.id);
+  $('money').value = uah(v) || ''; $('note').value = v.note || '';
+  setSweet(!!v.sweet); setPick(v.s || ''); openT = v.t || 0; armed = '';
+}
 function openFlat(h, n, f) {
   flat = `f:${h.id}:${n}`;
-  const v = state[flat] || {};
   $('flatTitle').textContent = `Квартира ${n}, поверх ${f}`;
-  $('money').value = v.sum || ''; $('note').value = v.note || '';
-  setSweet(!!v.sweet); setPick(v.s || ''); $('flatDlg').showModal();
+  warn(); fillFlat(state[flat] || {}); $('flatDlg').showModal();
 }
 function saveFlat(s) {
-  put({ [flat]: { s, sum: s === 'done' ? Math.max(0, Math.round(+$('money').value || 0)) : 0, sweet: s === 'done' && isSweet(), note: s ? $('note').value.trim() : '', who: me.name, t: Date.now() } });
+  const now = state[flat] || {};
+  // поки вікно було відкрите, друг уже записав цю квартиру
+  if ((now.t || 0) !== openT) {
+    fillFlat(now);
+    return warn(`${now.who || 'Друг'} щойно змінив цю квартиру: ${S[now.s]?.full || 'очищено'}${now.s === 'done' ? ', ' + gain(now) : ''}. Показую новий запис, перевір і збережи ще раз.`);
+  }
+  // випадковий дотик не стирає подарунки
+  if (s !== 'done' && now.s === 'done' && (uah(now) || now.sweet) && armed !== s + '!') {
+    armed = s + '!';
+    return warn(`Тут записано: ${gain(now)}. Натисни ще раз, щоб стерти.`);
+  }
+  const done = s === 'done';
+  put({ [flat]: { s, sum: done ? Math.min(99999, uah({ sum: $('money').value })) : 0, sweet: done && isSweet(), note: s ? $('note').value.trim() : '', by, who: me.name, t: Math.max(Date.now(), openT + 1) } });
   $('flatDlg').close();
 }
 $('states').append(...Object.entries(S).map(([k, v]) => {
   const b = el('button', { type: 'button', className: k, textContent: v.full, onclick: () => k === 'done' ? setPick(k) : saveFlat(k) });
   b.dataset.s = k; return b;
 }));
-$('quick').append(...[20, 50, 100, 200].map(n => el('button', { type: 'button', textContent: '+' + n, onclick: () => { $('money').value = (+$('money').value || 0) + n; setPick('done'); } })));
+$('quick').append(...[20, 50, 100, 200].map(n => el('button', { type: 'button', textContent: '+' + n, onclick: () => { $('money').value = Math.min(99999, (+$('money').value || 0) + n); setPick('done'); } })));
 $('sweet').onclick = () => { setSweet(!isSweet()); setPick('done'); };
 $('money').oninput = () => setPick('done');
 $('flatForm').onsubmit = e => { e.preventDefault(); saveFlat(pick || 'done'); };
 $('clear').onclick = () => saveFlat('');
+
+/* ---------- посівалки ---------- */
+const COMMON = `Сію, сію, посіваю,
+З Новим роком вас вітаю!
+На щастя, на здоров'я,
+На Новий рік,
+Щоб уродило краще, ніж торік:
+Жито, пшениця
+І всяка пашниця!`;
+const YAROSLAV = [`Сію зерна на поріг,
+Щоб Господь ваш дім беріг!
+Сію мак і просо чисте —
+Буде хай життя барвисте!
+Хай вас гріє мирне небо,
+Хай прибуде все, що треба!
+Щоб були ви всі здорові,
+Жили в ласці та любові!
+Хай квітує рідний дім,
+Буде світло в ньому всім!
+З Новим роком! В добрий час —
+Хай удача йде до вас!`, `Сію, вію, посіваю,
+Світлий рік вам відкриваю!
+Сію жито, ще й овес,
+Щоб добро лилось з небес.
+Хай у хаті сміх дзвенить,
+В кожній справі вам щастить,
+Щоб жили в теплі та згоді
+При усякій ви погоді.
+Хай добра не бракне хаті,
+Щоб були завжди багаті!
+Із новим, щасливим роком —
+Йдіть до мрії смілим кроком!`];
+function showVerse(n) {
+  const own = load('verse', ''), mine = /(^|[^\p{L}])(яр(ослав|ик|ік|чик|ко)|[yj]a?r(oslav|osl|ik|yk)|yasi|ясі|яси)/iu.test(me.name) ? YAROSLAV : [];
+  const list = [...mine.map((t, i) => ['Ярослав ' + (i + 1), t]), ['Коротка', COMMON], [own ? 'Моя' : '+ Своя', own]];
+  const at = Math.min(n, list.length - 1), isOwn = at === list.length - 1;
+  save('verseTab', at);
+  $('verseTabs').replaceChildren(...list.map(([t], i) => { const b = el('button', { type: 'button', textContent: t, onclick: () => showVerse(i) }); b.setAttribute('aria-pressed', i === at); return b; }));
+  $('verseText').textContent = list[at][1]; $('verseForm').hidden = !isOwn; $('ownVerse').value = own;
+}
+$('verse').onclick = () => { showVerse(load('verseTab', 0)); $('verseDlg').showModal(); };
+$('verseForm').onsubmit = e => { e.preventDefault(); save('verse', $('ownVerse').value.trim()); showVerse(99); };
 
 /* ---------- під'їзд ---------- */
 function openHouse(h) {
@@ -242,22 +393,51 @@ function openHouse(h) {
   const v = h || (p ? { ...p, ent: p.ent + 1, first: last(p) + 1 } : { name: '', ent: 1, floors: 5, per: 4, first: 1, from: 1 });
   $('houseTitle').textContent = h ? "Змінити під'їзд" : "Новий під'їзд";
   $('hName').value = v.name; $('hEnt').value = v.ent; $('hFloors').value = v.floors; $('hPer').value = v.per; $('hFirst').value = v.first; $('hFrom').value = v.from;
-  $('del').hidden = !h; $('del').textContent = 'Видалити'; $('houseDlg').showModal();
+  $('houseWarn').hidden = true; $('hFrom').setCustomValidity(''); $('del').hidden = !h; $('del').textContent = 'Видалити'; $('houseDlg').showModal();
 }
 $('edit').onclick = () => openHouse(houses().find(h => h.id === cur));
 $('hFloors').oninput = $('hFrom').oninput = () => $('hFrom').setCustomValidity(+$('hFrom').value > +$('hFloors').value ? 'Більше, ніж поверхів у будинку' : '');
 $('houseForm').onsubmit = e => {
   e.preventDefault();
+  const bad = t => { $('houseWarn').textContent = t; $('houseWarn').hidden = false; };
+  const nh = { first: +$('hFirst').value, floors: +$('hFloors').value, from: +$('hFrom').value, per: +$('hPer').value };
+  const name = $('hName').value.trim(); if (!name) return bad('Напиши назву будинку.');
+  const lost = flatsList().map(([k]) => k.split(':')).filter(([, b, n]) => b === editing && (+n < nh.first || +n > last(nh))).map(x => +x[2]).sort((a, b) => a - b);
+  if (lost.length) return bad(`Не вміщаються квартири із записами: ${lost.join(', ')}. Перевір числа.`);
+  if (houses().some(h => h.id !== editing && h.name.toLowerCase() === name.toLowerCase() && h.ent === +$('hEnt').value)) return bad("Такий під'їзд уже є.");
   cur = editing || rnd(6);
   put({ ['b:' + cur]: { name: $('hName').value.trim(), ent: +$('hEnt').value, floors: +$('hFloors').value, per: +$('hPer').value, first: +$('hFirst').value, from: +$('hFrom').value, t: Date.now() } });
   $('houseDlg').close();
 };
 $('del').onclick = () => {
-  if (!confirmDel) { confirmDel = true; $('del').textContent = 'Точно, для всіх?'; return; }
+  if (!confirmDel) { confirmDel = true; $('del').textContent = 'Так, видалити';
+    const n = flatsList().filter(([k, v]) => k.startsWith(`f:${editing}:`) && v.s === 'done');
+    $('houseWarn').textContent = `Зникне в усіх${n.length ? `. З рахунку знімуться квартири: ${n.length}, гроші: ${n.reduce((a, [, v]) => a + uah(v), 0)} ₴` : ''}.`; $('houseWarn').hidden = false; return; }
   put(Object.fromEntries(Object.keys(state).filter(k => k === 'b:' + editing || k.startsWith(`f:${editing}:`)).map(k => [k, null])));
   $('houseDlg').close();
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+/* ---------- друзі та налаштування ---------- */
+$('link').onfocus = () => $('link').select();
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('link').value); $('copy').textContent = 'Скопійовано'; }
+  catch { $('link').focus(); $('copy').textContent = 'Виділено, скопіюй вручну'; }
+  setTimeout(() => $('copy').textContent = 'Скопіювати посилання', 2500);
+};
+$('friendForm').onsubmit = e => {
+  e.preventDefault(); const name = $('friend').value.trim(); if (!name) return;
+  if (people().some(n => n.toLowerCase() === name.toLowerCase())) return tell(`${name} уже є у списку.`);
+  put({ ['p:' + rnd(6)]: { name, t: Date.now() } }); $('friend').value = '';
+};
+$('renameForm').onsubmit = e => {
+  e.preventDefault(); const name = $('rename').value.trim(); if (!name) return;
+  me = { ...me, name }; save('me', me); put({ ['p:' + me.id]: { name, t: Date.now() } });
+};
+$('fresh').onclick = () => {
+  if ($('fresh').dataset.sure) { delete $('fresh').dataset.sure; $('fresh').textContent = 'Почати з нуля в новій кімнаті'; location.hash = rnd(12); return; }
+  $('fresh').dataset.sure = 1; $('fresh').textContent = 'Точно? Друзям треба буде нове посилання';
+};
 
 /* ---------- вхід ---------- */
 $('invite').onclick = async () => {
@@ -279,7 +459,8 @@ function enter() {
   save('room', room);
   server = load('data:' + room, {}); pending = load('wait:' + room, {});
   $('start').hidden = true; $('app').hidden = false;
-  if (state['p:' + me.id]?.name !== me.name) pending['p:' + me.id] = { name: me.name, t: Date.now() };
+  base = load('base:' + room, {}); cur = load('cur:' + room, null); $('rename').value = me.name; $('link').value = location.origin + '/#' + room; $('notice').hidden = true;
+  if ((pending['p:' + me.id] || server['p:' + me.id])?.name !== me.name) pending['p:' + me.id] = { name: me.name, t: Date.now() };
   overlay(); sync();
 }
 function boot() {
