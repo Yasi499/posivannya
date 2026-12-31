@@ -59,6 +59,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .lead>b{font:700 20px Unbounded,system-ui}.lead .nm{font-weight:600;overflow-wrap:anywhere}.lead .val{font:700 18px Unbounded,system-ui}
 .lead small{grid-column:2/4;font-size:14px;color:var(--ink2)}.lead i{grid-column:2/4;height:8px;border-radius:8px;background:var(--wheat);min-width:4px}
 #board .lead{width:100%;background:none;border-radius:0;font-weight:400;text-align:left}#board ul{margin:0 0 12px;padding:0 0 0 42px;list-style:none;font-size:15px;color:var(--ink2)}#board li{padding:3px 0;overflow-wrap:anywhere}
+#flatForm.ro>*:not(#been):not(#flatWarn){display:none!important}
 #been{margin:0;white-space:pre-line;color:var(--ink2)}#been:empty{display:none}
 #who button{flex:0 1 auto;border:3px solid transparent;overflow-wrap:anywhere}#who [aria-pressed=true]{background:var(--snow);color:#12383d;border-color:var(--wheat)}
 .set{display:grid;gap:12px;padding-bottom:12px}
@@ -421,7 +422,9 @@ function render() {
   const h = hs.find(x => x.id === cur);
   const x = $('tabs').scrollLeft;
   $('tabs').replaceChildren(...hs.map(b => {
-    const t = el('button', { textContent: title(b), onclick: () => { cur = b.id; render(); } });
+    // вибраний під'їзд: ще один дотик відкриває зміну будинку, поверхів і квартир
+    const on = b.id === cur, t = el('button', { textContent: title(b) + (on ? ' ✎' : ''), onclick: () => { if (on) return openHouse(b); cur = b.id; render(); } });
+    if (on) t.setAttribute('aria-label', title(b) + ', змінити');
     t.setAttribute('aria-pressed', b.id === cur); return t;
   }), el('button', { id: 'add', textContent: "+ Під'їзд", onclick: () => openHouse() }));
   $('tabs').scrollLeft = x;
@@ -474,19 +477,25 @@ function loadRec(v) {
   $('money').value = uah(v) || ''; $('note').value = v.note || '';
   setSweet(!!v.sweet); setPick(v.s || ''); openT = v.t || 0; armed = '';
 }
-let spot = null;
+let spot = null, locked = false;
+// писати можна лише за себе або за друга, доданого без телефону
+const canWrite = id => id === me.id || !!state['p:' + id]?.np;
 function fillFlat(keep) {
   const { h, n, f } = spot, ps = players(), vs = visits(h, n);
   // у режимі «Міняємося» у кожного свій результат: вибрав ім'я, бачиш його запис
   const choose = id => { setBy(id); if (swap()) { flat = keyFor(h, n, id); loadRec(state[flat] || {}); warn(); } };
-  $('who').replaceChildren(...ps.map(p => { const b = el('button', { type: 'button', textContent: p.name + (p.id === me.id ? ' (я)' : ''), onclick: () => choose(p.id) }); b.dataset.id = p.id; return b; }));
-  $('whoBox').hidden = ps.length < 2;
-  $('been').textContent = swap() && vs.length ? vs.map(([, v]) => `${owner(v, ps)?.name || v.who}: ${S[v.s].full.toLowerCase()}${v.s === 'done' ? ', ' + gain(v) : ''}${v.note ? ' (' + v.note + ')' : ''}`).join('\n') : '';
-  if (swap()) return choose(keep || me.id);
+  const allowed = ps.filter(p => canWrite(p.id));
+  $('who').replaceChildren(...allowed.map(p => { const b = el('button', { type: 'button', textContent: p.name + (p.id === me.id ? ' (я)' : ''), onclick: () => choose(p.id) }); b.dataset.id = p.id; return b; }));
+  $('whoBox').hidden = allowed.length < 2;
+  const f0 = vs[0]?.[1];
+  locked = !swap() && !!f0 && (f0.s === 'done' || f0.s === 'shut') && !!owner(f0, ps) && !canWrite(owner(f0, ps).id);
+  $('flatForm').classList.toggle('ro', locked);
+  $('been').textContent = (swap() || locked) && vs.length ? vs.map(([, v]) => `${owner(v, ps)?.name || v.who}: ${S[v.s].full.toLowerCase()}${v.s === 'done' ? ', ' + gain(v) : ''}${v.note ? ' (' + v.note + ')' : ''}`).join('\n') + (locked ? '\nЗмінити може тільки той, хто заходив.' : '') : '';
+  if (swap()) return choose(keep && canWrite(keep) ? keep : me.id);
   flat = vs[0]?.[0] || `f:${h.id}:${n}`;
   const v = state[flat] || {}, man = mode() === 'floor' ? floorMan(h, f)?.id : null;
   // кожен ходить зі своїм телефоном, тому це я; якщо поверх друга без телефону, то він. Правка чужого запису не забирає його собі
-  const guess = mode() === 'turn' ? queue().turn || me.id : man && state['p:' + man]?.np ? man : me.id;
+  const guess = mode() === 'turn' ? (canWrite(queue().turn) ? queue().turn : me.id) : man && state['p:' + man]?.np ? man : me.id;
   setBy((v.s === 'done' || v.s === 'shut') && owner(v, ps)?.id || guess);
   loadRec(v);
 }
@@ -496,6 +505,7 @@ function openFlat(h, n, f) {
   warn(); fillFlat(); $('flatDlg').showModal();
 }
 function saveFlat(s) {
+  if (locked) return;
   const now = state[flat] || {};
   // поки вікно було відкрите, друг уже записав цю квартиру
   if ((now.t || 0) !== openT) {
@@ -590,6 +600,8 @@ $('houseForm').onsubmit = e => {
   $('houseDlg').close();
 };
 $('del').onclick = () => {
+  const others = [...new Set(flatsList().filter(([k, v]) => k.split(':')[1] === editing && owner(v, players()) && !canWrite(owner(v, players()).id)).map(([, v]) => owner(v, players()).name))];
+  if (others.length) { $('houseWarn').textContent = `Видалити не можна: тут є записи, які зробили ${others.join(', ')}.`; $('houseWarn').hidden = false; return; }
   if (!confirmDel) { confirmDel = true; $('del').textContent = 'Так, видалити';
     const n = flatsList().filter(([k, v]) => k.split(':')[1] === editing && v.s === 'done');
     $('houseWarn').textContent = `Зникне в усіх${n.length ? `. З рахунку знімуться записи: ${n.length}, гроші: ${n.reduce((a, [, v]) => a + uah(v), 0)} ₴` : ''}.`; $('houseWarn').hidden = false; return; }
@@ -628,11 +640,18 @@ $('invite').onclick = async () => {
   } catch (e) { if (e.name !== 'AbortError') { $('sync').textContent = url; return; } }
   setTimeout(() => $('invite').textContent = 'Покликати друзів', 2000);
 };
-$('joinForm').onsubmit = e => {
+$('joinForm').onsubmit = async e => {
   e.preventDefault();
-  const name = $('name').value.trim(); if (!name) return;
-  me = { id: me?.id || rnd(6), name }; save('me', me);
-  if (!room) { room = rnd(12); history.replaceState(null, '', '#' + room); }
+  const name = $('name').value.trim(); if (!name || $('joinBtn').disabled) return;
+  me = { id: rnd(6), name };
+  if (room) {
+    // повернувся з іншого браузера чи телефону: те саме ім'я повертає свої записи
+    $('joinBtn').disabled = true;
+    const old = Object.entries(await api().catch(() => ({}))).find(([k, v]) => k[0] === 'p' && String(v.name).toLowerCase() === name.toLowerCase());
+    $('joinBtn').disabled = false;
+    if (old) me = { id: old[0].slice(2), name, back: !!old[1].np };
+  } else { room = rnd(12); history.replaceState(null, '', '#' + room); }
+  save('me', { id: me.id, name });
   enter();
 };
 function enter() {
@@ -640,7 +659,7 @@ function enter() {
   server = load('data:' + room, {}); pending = load('wait:' + room, {});
   $('start').hidden = true; $('app').hidden = false;
   base = load('base:' + room, {}); cur = load('cur:' + room, null); $('rename').value = me.name; $('link').value = location.origin + '/#' + room; $('notice').hidden = true;
-  if ((pending['p:' + me.id] || server['p:' + me.id])?.name !== me.name) pending['p:' + me.id] = { name: me.name, t: Date.now() };
+  if (me.back || (pending['p:' + me.id] || server['p:' + me.id])?.name !== me.name) pending['p:' + me.id] = { name: me.name, t: Date.now() };
   overlay(); sync();
 }
 function boot() {
@@ -650,7 +669,7 @@ function boot() {
   if (room) history.replaceState(null, '', '#' + room);
   if (me && room) return enter();
   $('app').hidden = true; $('start').hidden = false;
-  $('startText').textContent = room ? "Друзі вже чекають. Напиши ім'я, щоб було видно, хто що записав." : 'Записуйте квартири з кількох телефонів, щоб не дзвонити двічі в одні двері.';
+  $('startText').textContent = room ? "Друзі вже чекають. Напиши ім'я, щоб було видно, хто що записав. Якщо вже був тут, напиши те саме ім'я." : 'Записуйте квартири з кількох телефонів, щоб не дзвонити двічі в одні двері.';
   $('joinBtn').textContent = room ? 'Приєднатися' : 'Почати';
 }
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== room) boot(); });
