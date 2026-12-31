@@ -37,7 +37,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .flats{display:grid;gap:7px}
 .flat{min-height:54px;padding:3px 0;border-radius:4px;background:#1d2f33;border:2px solid var(--edge);line-height:1.15;font-size:16px;transition:background .3s}
 .flat small{display:block;font-size:13px;font-weight:400;min-height:15px;overflow:hidden;white-space:nowrap}
-.done{background:var(--wheat);color:#2b2005}.back{background:var(--back);color:#08283a}.shut{background:#7d8f8f;color:#08191b}.no{background:#5d2417;color:#f3cbbd}.here{background:var(--snow);color:#12383d}.flat.here{outline:3px solid var(--snow)}
+.done{background:var(--wheat);color:#2b2005}.back{background:var(--back);color:#08283a}.open{background:#5fe0b0;color:#06281c}.shut{background:#7d8f8f;color:#08191b}.no{background:#5d2417;color:#f3cbbd}.here{background:var(--snow);color:#12383d}.flat.here{outline:3px solid var(--snow)}
 .door{width:74px;height:62px;margin:auto;background:#3b241c;border:5px solid var(--edge);border-bottom:0;border-radius:6px 6px 0 0;position:relative}
 .door:after{content:"";position:absolute;right:9px;top:28px;width:7px;height:7px;border-radius:9px;background:var(--wheat)}
 .ground{height:18px;background:var(--snow);border-radius:9px;margin:0 -8px}
@@ -45,7 +45,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #under{margin-top:14px}#verse{width:100%;margin-top:8px}
 #verseText{white-space:pre-line;font-size:21px;line-height:1.5;margin:0 0 16px}#verseTabs{margin-bottom:14px}#verseTabs button{flex:0 1 auto}#verseTabs [aria-pressed=true]{background:var(--snow);color:#12383d}textarea{font:inherit;color:inherit;background:var(--deep);border:2px solid #3c686c;border-radius:10px;width:100%;min-height:180px;padding:10px 14px}
 #queue{background:#1a474d;border-radius:12px;padding:12px 14px;margin:0 0 16px}#queue p{margin:0;font-size:14px;color:var(--ink2)}#queue strong{display:block;font:700 24px/1.2 Unbounded,system-ui;overflow-wrap:anywhere;margin:2px 0 10px}
-#modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}#modes button{padding:6px;min-height:44px}#modes [aria-pressed=true]{background:var(--snow);color:#12383d}
+#hint{margin-bottom:10px!important}#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}#modes button{padding:6px 2px;font-size:14px;min-height:44px}#modes [aria-pressed=true]{background:var(--snow);color:#12383d}
 #next{margin:10px 0 16px}#go{width:100%}#left{margin:8px 0 0;font-size:15px;color:var(--ink2)}
 #order{display:flex;flex-wrap:wrap;gap:6px}#order span{margin-right:14px}#late{margin-top:10px}#late button{width:100%;margin-top:8px}
 #order button{padding:6px 12px;min-height:44px;overflow-wrap:anywhere}#order [aria-pressed=true]{background:var(--wheat);color:#2b2005}
@@ -59,6 +59,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .lead>b{font:700 20px Unbounded,system-ui}.lead .nm{font-weight:600;overflow-wrap:anywhere}.lead .val{font:700 18px Unbounded,system-ui}
 .lead small{grid-column:2/4;font-size:14px;color:var(--ink2)}.lead i{grid-column:2/4;height:8px;border-radius:8px;background:var(--wheat);min-width:4px}
 #board .lead{width:100%;background:none;border-radius:0;font-weight:400;text-align:left}#board ul{margin:0 0 12px;padding:0 0 0 42px;list-style:none;font-size:15px;color:var(--ink2)}#board li{padding:3px 0;overflow-wrap:anywhere}
+#been{margin:0;white-space:pre-line;color:var(--ink2)}#been:empty{display:none}
 #who button{flex:0 1 auto;border:3px solid transparent;overflow-wrap:anywhere}#who [aria-pressed=true]{background:var(--snow);color:#12383d;border-color:var(--wheat)}
 .set{display:grid;gap:12px;padding-bottom:12px}
 #sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0}
@@ -85,7 +86,7 @@ dialog::backdrop{background:#061517b8}
     <p id="sync" role="status">Підключаюсь…</p>
     <div id="notice" role="alert" hidden><span id="noticeText"></span><button id="noticeOk">Ясно</button></div>
     <p id="mine"></p>
-    <div id="queue"><div id="modes" role="group" aria-label="Як ходимо"><button data-m="floor">По поверхах</button><button data-m="turn">По черзі</button></div><p id="turnLbl"></p><strong id="turnName"></strong><div id="order" role="group" aria-label="Хто де"></div><div id="late" hidden><p></p><button>Взяти вже в цей під'їзд</button></div></div>
+    <div id="queue"><div id="modes" role="group" aria-label="Як ходимо"><button data-m="swap">Міняємося</button><button data-m="floor">По поверхах</button><button data-m="turn">По черзі</button></div><p id="hint"></p><p id="turnLbl"></p><strong id="turnName"></strong><div id="order" role="group" aria-label="Хто де"></div><div id="late" hidden><p></p><button>Взяти вже в цей під'їзд</button></div></div>
     <nav id="tabs" aria-label="Під'їзди"></nav>
     <div id="next"><button id="go" class="main"></button><p id="left"></p></div>
     <div id="house"></div>
@@ -96,7 +97,7 @@ dialog::backdrop{background:#061517b8}
     <details><summary>Останні записи</summary><div id="log"></div></details>
     <details><summary>Друзі та налаштування</summary><div class="set">
       <label>Посилання на нашу кімнату: за ним відкриється все записане<input id="link" readonly></label><button id="copy">Скопіювати посилання</button>
-      <div><b>Хто з нами ходить</b><p>По поверхах: кожен бере свій поверх, натисни на назву поверху, щоб віддати іншому. Хто приєднався посеред під'їзду, починає з наступного.<br>По черзі: якщо відкрили, хід переходить до наступного. Якщо не відкрили, той самий іде до наступних дверей.</p></div>
+      <div><b>Хто з нами ходить</b><p>Натисни на назву поверху, щоб віддати його іншому. Хто приєднався посеред під'їзду, починає з наступного.</p></div>
       <div id="members" class="set"></div>
       <form id="friendForm"><label>Друг ходить без телефону чи інтернету? Впиши ім'я, а його квартири записуватимеш ти. Хто має посилання, того додавати не треба.<input id="friend" maxlength="20" required placeholder="Ім'я"></label><button>Додати друга</button></form>
       <form id="renameForm"><label>Моє ім'я<input id="rename" maxlength="20" required></label><button>Змінити ім'я</button></form>
@@ -108,6 +109,7 @@ dialog::backdrop{background:#061517b8}
 <dialog id="flatDlg" aria-labelledby="flatTitle">
   <div class="top"><h2 id="flatTitle"></h2><button type="button" data-close>Закрити</button></div>
   <form id="flatForm">
+    <p id="been"></p>
     <div id="whoBox"><label id="whoLbl">Хто заходив</label><div id="who" class="row" role="group" aria-labelledby="whoLbl"></div></div>
     <div id="states"></div>
     <label>Скільки дали, грн<input id="money" type="number" inputmode="numeric" min="0" max="99999"></label>
@@ -181,9 +183,9 @@ async function sync() {
     for (const [k, v] of Object.entries(pending)) {
       const o = server[k];
       if (!v || !o || o.t === v.t || o.t === base[k]) continue;
-      if (k[0] === 'c' || (k[0] === 'f' ? o.s === 'done' || (v.s !== 'done' && o.t > v.t) : o.t > v.t)) {
+      if (k[0] === 'c' || ('fv'.includes(k[0]) ? o.s === 'done' || (v.s !== 'done' && o.t > v.t) : o.t > v.t)) {
         delete pending[k]; delete base[k];
-        if (k[0] === 'f' && v.s === 'done') tell(`Кв. ${k.split(':')[2]} вже записав ${o.who}: ${gain(o)}. Твій запис (${gain(v)}) не додано. Якщо треба, відкрий квартиру і виправ.`);
+        if ('fv'.includes(k[0]) && v.s === 'done') tell(`Кв. ${k.split(':')[2]} вже записав ${o.who}: ${gain(o)}. Твій запис (${gain(v)}) не додано. Якщо треба, відкрий квартиру і виправ.`);
       }
     }
     const batch = Object.entries(pending).slice(0, 400);
@@ -219,7 +221,7 @@ function players() {
   return list.map(p => { const n = seen[p.name] = (seen[p.name] || 0) + 1; return { ...p, name: n > 1 ? `${p.name} (${n})` : p.name }; });
 }
 const people = () => players().map(p => p.name);
-const flatsList = () => Object.entries(state).filter(([k, v]) => k[0] === 'f' && S[v.s] && state['b:' + k.split(':')[1]]);
+const flatsList = () => Object.entries(state).filter(([k, v]) => (k[0] === 'f' || k[0] === 'v') && S[v.s] && state['b:' + k.split(':')[1]]);
 // старі записи без by зараховуємо за іменем того, хто записав
 const owner = (v, ps) => ps.find(p => p.id === v.by) || ps.find(p => p.name === v.who);
 function scores() {
@@ -276,7 +278,28 @@ function queue() {
   const manual = idx(q.turn) >= 0 && (!last || q.at > when(last));
   return { all, turn: manual ? from(idx(q.turn)) : last ? from(idx(owner(last, ps).id) + 1) : from(0), q, last };
 }
-const mode = () => (state['q:main']?.mode === 'turn' ? 'turn' : 'floor');
+const MODES = {
+  swap: 'Кожен проходить свої поверхи, потім міняєтесь. Де друзям відкрили, туди заходиш і ти. Де не відкрили, пропускаєш.',
+  floor: 'Кожен проходить тільки свої поверхи. В одну квартиру заходить хтось один.',
+  turn: 'Ходите разом. Відкрили: далі заходить наступний. Не відкрили: той самий іде до наступних дверей.',
+};
+const mode = () => (MODES[state['q:main']?.mode] ? state['q:main'].mode : 'swap');
+/* Результати однієї квартири. f: один на квартиру, v: окремий для кожного, хто заходив */
+const visits = (h, n) => Object.entries(state).filter(([k, v]) => (k === `f:${h.id}:${n}` || k.startsWith(`v:${h.id}:${n}:`)) && S[v.s]);
+const ownerId = (v, ps) => owner(v, ps)?.id || '?' + v.who;
+function keyFor(h, n, id) {
+  const f = state[`f:${h.id}:${n}`], k = `v:${h.id}:${n}:${id}`;
+  return f && S[f.s] && ownerId(f, players()) === id && !S[state[k]?.s] ? `f:${h.id}:${n}` : k;
+}
+// що бачу я: свій результат, а якщо я ще не був, то підказка від друзів
+function look(h, n) {
+  const vs = visits(h, n);
+  if (mode() !== 'swap') { const v = vs[0]?.[1]; return { v, s: v?.s || '', any: !!v, todo: !v || v.s === 'back' }; }
+  const ps = players(), v = vs.find(([, x]) => ownerId(x, ps) === me.id)?.[1], has = t => vs.some(([, x]) => x.s === t);
+  if (v) return { v, s: v.s, any: true, todo: v.s === 'back' || v.s === 'here' };
+  const s = has('no') ? 'no' : has('done') ? 'open' : has('back') ? 'back' : has('here') ? 'here' : has('shut') ? 'shut' : '';
+  return { s, any: vs.length > 0, todo: s === 'open' || s === 'back' };
+}
 // Склад під'їзду фіксується з першим записом: хто прийшов пізніше, починає з наступного під'їзду
 function crewOf(h) {
   const on = queue().all.filter(p => p.on), ids = state['c:' + h.id]?.ids;
@@ -290,7 +313,7 @@ function floorMan(h, f) {
   const o = active.find(p => p.id === state[`e:${h.id}:${f}`]?.id), p = crew[i % crew.length];
   return o || (p?.on ? p : active[i % active.length]);
 }
-const freeze = h => mode() === 'floor' && !state['c:' + h.id] && queue().all.filter(p => p.on).length > 1
+const freeze = h => mode() !== 'turn' && !state['c:' + h.id] && queue().all.filter(p => p.on).length > 1
   ? { ['c:' + h.id]: { ids: crewOf(h).crew.map(p => p.id), t: Date.now() } } : {};
 const setFloor = (h, f, id) => ({ ['e:' + h.id + ':' + f]: { id, t: Math.max(Date.now(), (state[`e:${h.id}:${f}`]?.t || 0) + 1) } });
 // взяти новачків уже зараз: початі поверхи лишаються за своїми, ділимо тільки нетронуті
@@ -313,15 +336,36 @@ function spareFloor(h, all) {
 }
 function grid(h) {
   const out = [];
-  for (let f = h.floors; f >= h.from; f--) { const man = mode() === 'floor' ? floorMan(h, f)?.id : null;
-    for (let i = 0; i < h.per; i++) { const n = h.first + (f - h.from) * h.per + i; out.push({ n, f, man, s: state[`f:${h.id}:${n}`]?.s || '' }); } }
+  for (let f = h.floors; f >= h.from; f--) { const man = mode() !== 'turn' ? floorMan(h, f)?.id : null;
+    for (let i = 0; i < h.per; i++) { const n = h.first + (f - h.from) * h.per + i; const x = look(h, n); out.push({ n, f, man, s: x.any ? x.s || 'seen' : '', view: x.s, todo: x.todo }); } }
   return out;
 }
 let goTo = null;
+// режим «Міняємося»: спершу свої поверхи, тоді двері, які відкрили друзям на вже пройдених поверхах
+function nextSwap(h) {
+  const all = grid(h), { active } = crewOf(h), at = id => active.findIndex(p => p.id === id), my = at(me.id), fresh = all.filter(x => !x.s);
+  if (my < 0) { goTo = null; $('go').hidden = true; $('left').textContent = ''; return; }
+  const busy = f => all.some(x => x.f === f && !x.s && x.man !== me.id);
+  // чергуємо поверхи по колу, щоб двоє не прийшли під одні двері
+  const turn = x => (at(x.man) - my + active.length) % active.length;
+  const again = all.filter(x => x.todo && x.view === 'back'), open = all.filter(x => x.todo && x.view === 'open');
+  const go = open.filter(x => !busy(x.f)).sort((a, b) => turn(a) - turn(b) || b.f - a.f || a.n - b.n)[0];
+  const own = fresh.find(x => x.man === me.id), take = !own && !go ? spareFloor(h, all) : null;
+  const now = all.find(x => x.todo && x.view === 'here');
+  const pickd = now || own || go || (take && !now ? all.find(x => x.f === take) : again.find(x => !busy(x.f)));
+  goTo = pickd && { h, ...pickd, take: now ? null : take }; $('go').hidden = !pickd;
+  if (now) $('go').textContent = `Запиши результат: кв. ${now.n}, поверх ${now.f}`;
+  else if (pickd) $('go').textContent = take ? `Взяти поверх ${take}` : `${own ? 'Далі' : go ? 'Міняємося. Друзям відкрили' : 'Зайти ще раз'}: кв. ${pickd.n}, поверх ${pickd.f}`;
+  const wait = [...new Set(fresh.filter(x => x.man !== me.id).map(x => x.f))], here = all.filter(x => x.view === 'here').length;
+  $('left').textContent = [!pickd && wait.length && `Почекай: друзі ще проходять ${wait.length > 1 ? 'поверхи' : 'поверх'} ${wait.join(', ')}. Потім поміняєтесь`,
+    own && `Нових на моїх поверхах: ${fresh.filter(x => x.man === me.id).length}`, open.length && `Друзям відкрили, а я ще не був: ${open.map(x => x.n).join(', ')}`,
+    again.length && `Зайти ще раз: ${again.map(x => x.n).join(', ')}`, here && `Зараз у квартирах: ${here}`].filter(Boolean).join('. ') || "Під'їзд пройдено повністю.";
+}
 function renderNext(h) {
   $('next').hidden = !h; if (!h) return;
-  const all = grid(h), fresh = all.filter(x => !x.s), back = all.filter(x => x.s === 'back'), mine = x => mode() === 'turn' || x.man === me.id;
-  const solo = mode() === 'floor', late = solo && !crewOf(h).active.some(p => p.id === me.id);
+  if (mode() === 'swap') return nextSwap(h);
+  const all = grid(h), fresh = all.filter(x => !x.s), back = all.filter(x => x.view === 'back'), mine = x => mode() === 'turn' || x.man === me.id;
+  const solo = mode() !== 'turn', late = solo && !crewOf(h).active.some(p => p.id === me.id);
   const own = fresh.find(mine) || back.find(mine), take = solo && !late && !own ? spareFloor(h, all) : null;
   const pickd = late ? null : own || (take ? all.find(x => x.f === take) : fresh.at(-1) || back[0]);
   goTo = pickd && { h, ...pickd, take };
@@ -340,13 +384,14 @@ function renderQueue(h) {
   const { all, turn } = queue(), on = all.filter(p => p.on);
   $('queue').hidden = on.length < 2;
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === mode());
-  const solo = mode() === 'floor', floors = {};
+  $('hint').textContent = MODES[mode()];
+  const solo = mode() !== 'turn', floors = {};
   if (solo && h && on.length) for (let f = h.floors; f >= h.from; f--) (floors[floorMan(h, f).id] ??= []).push(f);
   const lateIds = solo && h ? crewOf(h).late.map(p => p.id) : [], late = on.filter(p => lateIds.includes(p.id));
   $('late').hidden = !late.length;
   $('late').firstChild.textContent = `З наступного під'їзду: ${late.map(p => p.id === me.id ? 'ти' : p.name).join(', ')}. Тут поверхи вже поділені.`;
   $('late').lastChild.onclick = () => addLate(h);
-  $('turnLbl').textContent = solo ? 'Мої поверхи тут' : 'Зараз заходить';
+  $('turnLbl').textContent = solo ? (mode() === 'swap' ? 'Я починаю з поверхів' : 'Мої поверхи тут') : 'Зараз заходить';
   $('turnName').textContent = solo ? floors[me.id]?.join(', ') || '–' : all.find(p => p.id === turn)?.name || '';
   $('order').replaceChildren(...on.filter(p => !solo || (p.id !== me.id && !late.includes(p))).map(p => {
     if (solo) return el('span', { textContent: `${p.name}: ${floors[p.id]?.join(', ') || '–'}` });
@@ -390,14 +435,14 @@ function render() {
       const row = el('div', { className: 'flats' });
       row.style.gridTemplateColumns = `repeat(${h.per},minmax(0,1fr))`;
       for (let i = 0; i < h.per; i++) {
-        const n = h.first + (f - h.from) * h.per + i, v = state[`f:${h.id}:${n}`], s = S[v?.s];
-        const b = el('button', { className: 'flat ' + (s ? v.s : ''), onclick: () => openFlat(h, n, f) }, String(n),
-          el('small', { textContent: s ? (v.s !== 'done' ? s.short : v.sweet ? (v.sum || '') + '🍬' : v.sum ? v.sum + '₴' : s.short) : '' }));
+        const n = h.first + (f - h.from) * h.per + i, { v, s: view } = look(h, n), s = view === 'open' ? { full: 'Друзям відкрили, я ще не був', short: 'йди' } : S[view];
+        const b = el('button', { className: 'flat ' + view, onclick: () => openFlat(h, n, f) }, String(n),
+          el('small', { textContent: s ? (view !== 'done' ? s.short : v.sweet ? (v.sum || '') + '🍬' : v.sum ? v.sum + '₴' : s.short) : '' }));
         b.dataset.flat = n;
         b.setAttribute('aria-label', `Квартира ${n}${s ? ', ' + s.full : ''}${v?.sweet ? ', солодощі' : ''}`);
         row.append(b);
       }
-      const on = crewOf(h).active, man = mode() === 'floor' && on.length > 1 ? floorMan(h, f) : null;
+      const on = crewOf(h).active, man = mode() !== 'turn' && on.length > 1 ? floorMan(h, f) : null;
       const lab = el('button', { className: 'fl' + (man?.id === me.id ? ' my' : ''), disabled: !man, onclick: () => put({ ...freeze(h), ...setFloor(h, f, on[(on.findIndex(p => p.id === man.id) + 1) % on.length].id) }) }, 'Поверх ' + f, el('b', { textContent: man ? man.name : '' }));
       wall.append(el('div', { className: 'floor' }, lab, row));
     }
@@ -422,31 +467,39 @@ function render() {
 function setPick(s) { pick = s; for (const b of $('states').children) b.setAttribute('aria-pressed', b.dataset.s === s); }
 const setSweet = on => $('sweet').setAttribute('aria-pressed', on);
 const isSweet = () => $('sweet').getAttribute('aria-pressed') === 'true';
+const swap = () => mode() === 'swap';
 function setBy(id) { by = id; for (const b of $('who').children) b.setAttribute('aria-pressed', b.dataset.id === id); }
 function warn(t) { $('flatWarn').textContent = t || ''; $('flatWarn').hidden = !t; if (t) $('flatWarn').scrollIntoView({ block: 'nearest' }); }
-function fillFlat(v) {
-  const ps = players();
-  $('who').replaceChildren(...ps.map(p => { const b = el('button', { type: 'button', textContent: p.name + (p.id === me.id ? ' (я)' : ''), onclick: () => setBy(p.id) }); b.dataset.id = p.id; return b; }));
-  $('whoBox').hidden = ps.length < 2;
-  // кожен ходить зі своїм телефоном, тому це я; якщо поверх друга без телефону, то він
-  const man = mode() === 'floor' ? floorNow : null, guess = mode() === 'turn' ? queue().turn || me.id : man && state['p:' + man]?.np ? man : me.id;
-  // правка чужого запису не забирає його собі
-  setBy((v.s === 'done' || v.s === 'shut') && owner(v, ps)?.id || guess);
+function loadRec(v) {
   $('money').value = uah(v) || ''; $('note').value = v.note || '';
   setSweet(!!v.sweet); setPick(v.s || ''); openT = v.t || 0; armed = '';
 }
-let floorNow = null;
+let spot = null;
+function fillFlat(keep) {
+  const { h, n, f } = spot, ps = players(), vs = visits(h, n);
+  // у режимі «Міняємося» у кожного свій результат: вибрав ім'я, бачиш його запис
+  const choose = id => { setBy(id); if (swap()) { flat = keyFor(h, n, id); loadRec(state[flat] || {}); warn(); } };
+  $('who').replaceChildren(...ps.map(p => { const b = el('button', { type: 'button', textContent: p.name + (p.id === me.id ? ' (я)' : ''), onclick: () => choose(p.id) }); b.dataset.id = p.id; return b; }));
+  $('whoBox').hidden = ps.length < 2;
+  $('been').textContent = swap() && vs.length ? vs.map(([, v]) => `${owner(v, ps)?.name || v.who}: ${S[v.s].full.toLowerCase()}${v.s === 'done' ? ', ' + gain(v) : ''}${v.note ? ' (' + v.note + ')' : ''}`).join('\n') : '';
+  if (swap()) return choose(keep || me.id);
+  flat = vs[0]?.[0] || `f:${h.id}:${n}`;
+  const v = state[flat] || {}, man = mode() === 'floor' ? floorMan(h, f)?.id : null;
+  // кожен ходить зі своїм телефоном, тому це я; якщо поверх друга без телефону, то він. Правка чужого запису не забирає його собі
+  const guess = mode() === 'turn' ? queue().turn || me.id : man && state['p:' + man]?.np ? man : me.id;
+  setBy((v.s === 'done' || v.s === 'shut') && owner(v, ps)?.id || guess);
+  loadRec(v);
+}
 function openFlat(h, n, f) {
-  floorNow = floorMan(h, f)?.id;
-  flat = `f:${h.id}:${n}`;
+  spot = { h, n, f };
   $('flatTitle').textContent = `Квартира ${n}, поверх ${f}`;
-  warn(); fillFlat(state[flat] || {}); $('flatDlg').showModal();
+  warn(); fillFlat(); $('flatDlg').showModal();
 }
 function saveFlat(s) {
   const now = state[flat] || {};
   // поки вікно було відкрите, друг уже записав цю квартиру
   if ((now.t || 0) !== openT) {
-    fillFlat(now);
+    fillFlat(by);
     return warn(`${now.who || 'Друг'} щойно змінив цю квартиру: ${S[now.s]?.full || 'очищено'}${now.s === 'done' ? ', ' + gain(now) : ''}. Показую новий запис, перевір і збережи ще раз.`);
   }
   // випадковий дотик не стирає подарунки
@@ -538,9 +591,9 @@ $('houseForm').onsubmit = e => {
 };
 $('del').onclick = () => {
   if (!confirmDel) { confirmDel = true; $('del').textContent = 'Так, видалити';
-    const n = flatsList().filter(([k, v]) => k.startsWith(`f:${editing}:`) && v.s === 'done');
-    $('houseWarn').textContent = `Зникне в усіх${n.length ? `. З рахунку знімуться квартири: ${n.length}, гроші: ${n.reduce((a, [, v]) => a + uah(v), 0)} ₴` : ''}.`; $('houseWarn').hidden = false; return; }
-  put(Object.fromEntries(Object.keys(state).filter(k => k === 'b:' + editing || k.startsWith(`f:${editing}:`) || k.startsWith(`e:${editing}:`) || k === 'c:' + editing).map(k => [k, null])));
+    const n = flatsList().filter(([k, v]) => k.split(':')[1] === editing && v.s === 'done');
+    $('houseWarn').textContent = `Зникне в усіх${n.length ? `. З рахунку знімуться записи: ${n.length}, гроші: ${n.reduce((a, [, v]) => a + uah(v), 0)} ₴` : ''}.`; $('houseWarn').hidden = false; return; }
+  put(Object.fromEntries(Object.keys(state).filter(k => k === 'b:' + editing || k.startsWith(`f:${editing}:`) || k.startsWith(`v:${editing}:`) || k.startsWith(`e:${editing}:`) || k === 'c:' + editing).map(k => [k, null])));
   $('houseDlg').close();
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());

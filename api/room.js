@@ -1,10 +1,10 @@
-// Одна кімната = один hash у Redis. Поле = під'їзд (b:), квартира (f:) учасник (p:), поверх (e:), черга (q:), склад під'їзду (c:)
+// Одна кімната = один hash у Redis. Поле = під'їзд (b:), квартира (f:), візит кожного (v:) учасник (p:), поверх (e:), черга (q:), склад під'їзду (c:)
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const TTL = 60 * 60 * 24 * 30; // через 30 днів після останнього запису все видаляється само
 const MAX_FIELDS = 3000;
 const ROOM = /^[a-z0-9]{12}$/;
-const FIELD = /^(q:main|[bc]:[a-z0-9]{6}|p:[a-z0-9]{6}|e:[a-z0-9]{6}:\d{1,2}|f:[a-z0-9]{6}:\d{1,4})$/;
+const FIELD = /^(q:main|[bc]:[a-z0-9]{6}|p:[a-z0-9]{6}|e:[a-z0-9]{6}:\d{1,2}|f:[a-z0-9]{6}:\d{1,4}|v:[a-z0-9]{6}:\d{1,4}:[a-z0-9]{6})$/;
 const memory = new Map(); // тільки для запуску на своєму комп'ютері
 
 async function redis(commands) {
