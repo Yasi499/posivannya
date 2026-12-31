@@ -1,10 +1,10 @@
-// Одна кімната = один hash у Redis. Поле = під'їзд (b:), квартира (f:) або учасник (p:)
+// Одна кімната = один hash у Redis. Поле = під'їзд (b:), квартира (f:) учасник (p:), поверх (e:), черга (q:)
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const TTL = 60 * 60 * 24 * 30; // через 30 днів після останнього запису все видаляється само
 const MAX_FIELDS = 3000;
 const ROOM = /^[a-z0-9]{12}$/;
-const FIELD = /^(b:[a-z0-9]{6}|p:[a-z0-9]{6}|f:[a-z0-9]{6}:\d{1,4})$/;
+const FIELD = /^(q:main|b:[a-z0-9]{6}|p:[a-z0-9]{6}|e:[a-z0-9]{6}:\d{1,2}|f:[a-z0-9]{6}:\d{1,4})$/;
 const memory = new Map(); // тільки для запуску на своєму комп'ютері
 
 async function redis(commands) {
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const changes = Object.entries(body.set || {});
       const ok = changes.length > 0 && changes.length <= 500 && changes.every(([k, v]) =>
-        FIELD.test(k) && (v === null || (typeof v === 'object' && !Array.isArray(v) && JSON.stringify(v).length <= 400)));
+        FIELD.test(k) && (v === null || (typeof v === 'object' && !Array.isArray(v) && JSON.stringify(v).length <= 1000)));
       if (!ok) return res.status(400).json({ error: 'bad-data' });
       if (Object.keys(await read(room)).length + changes.length > MAX_FIELDS) return res.status(413).json({ error: 'full' });
       await write(room, changes);

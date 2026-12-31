@@ -33,26 +33,31 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #house{margin-top:12px;filter:none}
 .roof{height:26px;background:var(--snow);border-radius:16px 16px 5px 5px;margin:0 -5px}
 .wall{background:var(--wall);padding:14px 10px 0;border-right:9px solid var(--edge)}
-.floor{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:10px}
-.floor>span{font-size:14px;text-align:center;color:#ffe3d8}
+.floor{margin-bottom:12px}.fl{display:flex;width:100%;justify-content:space-between;gap:8px;background:none;min-height:36px;padding:2px 2px 4px;font-size:15px;font-weight:400;color:#ffe3d8;border-radius:4px}.fl b{overflow-wrap:anywhere;text-align:right}.fl.my b{color:var(--wheat)}.fl:disabled{cursor:default}
 .flats{display:grid;gap:7px}
 .flat{min-height:54px;padding:3px 0;border-radius:4px;background:#1d2f33;border:2px solid var(--edge);line-height:1.15;font-size:16px;transition:background .3s}
 .flat small{display:block;font-size:13px;font-weight:400;min-height:15px;overflow:hidden;white-space:nowrap}
-.done{background:var(--wheat);color:#2b2005}.back{background:var(--back);color:#08283a}.no{background:#5d2417;color:#f3cbbd}.here{background:var(--snow);color:#12383d}.flat.here{outline:3px solid var(--snow)}
+.done{background:var(--wheat);color:#2b2005}.back{background:var(--back);color:#08283a}.shut{background:#7d8f8f;color:#08191b}.no{background:#5d2417;color:#f3cbbd}.here{background:var(--snow);color:#12383d}.flat.here{outline:3px solid var(--snow)}
 .door{width:74px;height:62px;margin:auto;background:#3b241c;border:5px solid var(--edge);border-bottom:0;border-radius:6px 6px 0 0;position:relative}
 .door:after{content:"";position:absolute;right:9px;top:28px;width:7px;height:7px;border-radius:9px;background:var(--wheat)}
 .ground{height:18px;background:var(--snow);border-radius:9px;margin:0 -8px}
 #empty{padding:36px 0;color:var(--ink2)}
 #under{margin-top:14px}#verse{width:100%;margin-top:8px}
 #verseText{white-space:pre-line;font-size:21px;line-height:1.5;margin:0 0 16px}#verseTabs{margin-bottom:14px}#verseTabs button{flex:0 1 auto}#verseTabs [aria-pressed=true]{background:var(--snow);color:#12383d}textarea{font:inherit;color:inherit;background:var(--deep);border:2px solid #3c686c;border-radius:10px;width:100%;min-height:180px;padding:10px 14px}
+#queue{background:#1a474d;border-radius:12px;padding:12px 14px;margin:0 0 16px}#queue p{margin:0;font-size:14px;color:var(--ink2)}#queue strong{display:block;font:700 24px/1.2 Unbounded,system-ui;overflow-wrap:anywhere;margin:2px 0 10px}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}#modes button{padding:6px;min-height:44px}#modes [aria-pressed=true]{background:var(--snow);color:#12383d}
+#next{margin:10px 0 16px}#go{width:100%}#left{margin:8px 0 0;font-size:15px;color:var(--ink2)}
+#order{display:flex;flex-wrap:wrap;gap:6px}#order span{margin-right:14px}#order button{padding:6px 12px;min-height:44px;overflow-wrap:anywhere}#order [aria-pressed=true]{background:var(--wheat);color:#2b2005}
+.member{display:flex;gap:6px;align-items:center}.member span{flex:1;overflow-wrap:anywhere}.member .off{color:var(--ink2);text-decoration:line-through}.member button{padding:6px 12px}
 #mine{background:var(--wheat);color:#2b2005;border-radius:10px;padding:10px 14px;font-weight:600;margin:0 0 12px}
 #notice{background:#ff9ec4;color:#3d0a20;border-radius:10px;padding:10px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:center}#notice span{flex:1}#notice button{background:#3d0a20;color:#fff}
 .warn{background:#ff9ec4;color:#3d0a20;border-radius:10px;padding:10px 14px;margin:0;font-weight:600}
-#leaders{margin:28px 0 0}#sorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}#sorts button{padding:6px 4px;font-size:15px}
+#leaders{margin:28px 0 0}#leaders p{margin:6px 0 0;font-size:15px;color:var(--ink2)}#sorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}#sorts button{padding:6px 4px;font-size:15px}
 #sorts [aria-pressed=true]{background:var(--snow);color:#12383d}
 .lead{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:10px 0;border-top:2px solid #2d5a5e}
 .lead>b{font:700 20px Unbounded,system-ui}.lead .nm{font-weight:600;overflow-wrap:anywhere}.lead .val{font:700 18px Unbounded,system-ui}
 .lead small{grid-column:2/4;font-size:14px;color:var(--ink2)}.lead i{grid-column:2/4;height:8px;border-radius:8px;background:var(--wheat);min-width:4px}
+#board .lead{width:100%;background:none;border-radius:0;font-weight:400;text-align:left}#board ul{margin:0 0 12px;padding:0 0 0 42px;list-style:none;font-size:15px;color:var(--ink2)}#board li{padding:3px 0;overflow-wrap:anywhere}
 #who button{flex:0 1 auto;border:3px solid transparent;overflow-wrap:anywhere}#who [aria-pressed=true]{background:var(--snow);color:#12383d;border-color:var(--wheat)}
 .set{display:grid;gap:12px;padding-bottom:12px}
 #sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0}
@@ -63,7 +68,7 @@ details{border-top:2px solid #2d5a5e;padding:6px 0}summary{cursor:pointer;paddin
 dialog{width:min(100%,520px);max-width:none;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:#1a474d;color:var(--snow);padding:20px 16px 26px;max-height:92vh;overflow:auto}
 dialog::backdrop{background:#061517b8}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-#states{display:grid;grid-template-columns:1fr 1fr;gap:8px}#states button{min-height:60px;border:3px solid transparent}#sweet{border:3px solid transparent}#sweet[aria-pressed=true]{background:#ff9ec4;color:#3d0a20;border-color:#fff}#states [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #0b2529}
+#states{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#states button{grid-column:span 2;padding:6px 4px;font-size:15px;line-height:1.2}#states button:nth-child(-n+2){grid-column:span 3;font-size:17px;min-height:68px}#states button{min-height:60px;border:3px solid transparent}#sweet{border:3px solid transparent}#sweet[aria-pressed=true]{background:#ff9ec4;color:#3d0a20;border-color:#fff}#states [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #0b2529}
 @media(min-width:700px){dialog{margin:auto;border-radius:20px}}
 </style>
 </head>
@@ -79,16 +84,20 @@ dialog::backdrop{background:#061517b8}
     <p id="sync" role="status">Підключаюсь…</p>
     <div id="notice" role="alert" hidden><span id="noticeText"></span><button id="noticeOk">Ясно</button></div>
     <p id="mine"></p>
+    <div id="queue"><div id="modes" role="group" aria-label="Як ходимо"><button data-m="floor">По поверхах</button><button data-m="turn">По черзі</button></div><p id="turnLbl"></p><strong id="turnName"></strong><div id="order" role="group" aria-label="Черга: натисни на ім'я, щоб передати хід"></div></div>
     <nav id="tabs" aria-label="Під'їзди"></nav>
+    <div id="next"><button id="go" class="main"></button><p id="left"></p></div>
     <div id="house"></div>
     <div id="under" class="row"><button id="edit">Змінити під'їзд</button></div>
     <button id="verse" class="main">Посівалка</button>
-    <section id="leaders"><h2>Лідери</h2><div id="sorts"></div><div id="board"></div></section>
+    <section id="leaders"><h2>Лідери</h2><p>Натисни на ім'я, щоб побачити, що отримав.</p><div id="sorts"></div><div id="board"></div></section>
     <div id="sum"></div>
     <details><summary>Останні записи</summary><div id="log"></div></details>
     <details><summary>Друзі та налаштування</summary><div class="set">
       <label>Посилання на нашу кімнату: за ним відкриється все записане<input id="link" readonly></label><button id="copy">Скопіювати посилання</button>
-      <form id="friendForm"><label>Друг без телефону<input id="friend" maxlength="20" required placeholder="Ім'я"></label><button>Додати друга</button></form>
+      <div><b>Хто з нами ходить</b><p>По поверхах: кожен бере свій поверх, натисни на назву поверху, щоб віддати іншому.<br>По черзі: якщо відкрили, хід переходить до наступного. Якщо не відкрили, той самий іде до наступних дверей.</p></div>
+      <div id="members" class="set"></div>
+      <form id="friendForm"><label>Друг ходить без телефону чи інтернету? Впиши ім'я, а його квартири записуватимеш ти. Хто має посилання, того додавати не треба.<input id="friend" maxlength="20" required placeholder="Ім'я"></label><button>Додати друга</button></form>
       <form id="renameForm"><label>Моє ім'я<input id="rename" maxlength="20" required></label><button>Змінити ім'я</button></form>
       <button id="fresh">Почати з нуля в новій кімнаті</button>
     </div></details>
@@ -132,7 +141,8 @@ dialog::backdrop{background:#061517b8}
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const S = {
-  done: { full: 'Посіяли', short: '✓' },
+  done: { full: 'Відкрили', short: '✓' },
+  shut: { full: 'Не відкрили', short: 'закр.' },
   here: { full: 'Ми зараз тут', short: 'тут' },
   back: { full: 'Зайти ще раз', short: 'ще' },
   no:   { full: 'Не заходити', short: '✕' },
@@ -212,34 +222,106 @@ const flatsList = () => Object.entries(state).filter(([k, v]) => k[0] === 'f' &&
 // старі записи без by зараховуємо за іменем того, хто записав
 const owner = (v, ps) => ps.find(p => p.id === v.by) || ps.find(p => p.name === v.who);
 function scores() {
-  const ps = players(), out = new Map(ps.map(p => [p.id, { ...p, money: 0, sweet: 0, flats: 0 }]));
+  const ps = players(), out = new Map(ps.map(p => [p.id, { ...p, money: 0, sweet: 0, flats: 0, shut: 0 }]));
   for (const [, v] of flatsList()) {
-    if (v.s !== 'done') continue;
+    if (v.s !== 'done' && v.s !== 'shut') continue;
     const id = owner(v, ps)?.id || '?' + v.who;
-    if (!out.has(id)) out.set(id, { id, name: v.who, money: 0, sweet: 0, flats: 0 });
-    const x = out.get(id); x.money += uah(v); x.sweet += v.sweet ? 1 : 0; x.flats++;
+    if (!out.has(id)) out.set(id, { id, name: v.who, money: 0, sweet: 0, flats: 0, shut: 0 });
+    const x = out.get(id); if (v.s === 'shut') { x.shut++; continue; }
+    x.money += uah(v); x.sweet += v.sweet ? 1 : 0; x.flats++;
   }
   return [...out.values()];
 }
-const KIND = { money: ['Гроші', n => n + ' ₴'], sweet: ['Солодощі', n => n + ' 🍬'], flats: ['Квартири', n => String(n)] };
+const KIND = { money: ['Гроші', n => n + ' ₴'], sweet: ['Солодощі', n => n + ' 🍬'], flats: ['Відкрили', n => String(n)] };
 // однаковий рахунок = однакове місце
 const rank = (list, x, k) => 1 + list.filter(o => o[k] > x[k]).length;
-const line = x => `${x.money} ₴ · 🍬 ${x.sweet} · квартир: ${x.flats}`;
+const line = x => `${x.money} ₴ · 🍬 ${x.sweet} · відкрили ${x.flats} · не відкрили ${x.shut}`;
+const opened = new Set();
+function gifts(id) {
+  const ps = players();
+  return flatsList().filter(([, v]) => v.s === 'done' && (owner(v, ps)?.id || '?' + v.who) === id).sort((a, b) => when(b[1]) - when(a[1]))
+    .map(([k, v]) => { const [, b, n] = k.split(':'); return `${title(state['b:' + b])}, кв. ${n}: ${gain(v)}${v.note ? ' (' + v.note + ')' : ''}`; });
+}
 function renderBoard() {
   const list = scores(), max = Math.max(1, ...list.map(x => x[sort])), my = list.find(x => x.id === me.id);
   $('mine').textContent = my ? `Мій рахунок: ${line(my)}` : '';
   for (const b of $('sorts').children) b.setAttribute('aria-pressed', b.dataset.k === sort);
   list.sort((a, b) => b[sort] - a[sort] || b.money - a.money || b.sweet - a.sweet || b.flats - a.flats || a.name.localeCompare(b.name, 'uk'));
-  $('board').replaceChildren(...list.map(x => {
+  $('board').replaceChildren(...list.flatMap(x => {
     const n = rank(list, x, sort), bar = el('i'); bar.style.width = x[sort] / max * 100 + '%';
-    const row = el('div', { className: 'lead' }, el('b', { textContent: x[sort] ? (n === 1 ? '👑' : n) : '–' }),
+    const row = el('button', { className: 'lead', onclick: () => { opened.has(x.id) ? opened.delete(x.id) : opened.add(x.id); renderBoard(); } }, el('b', { textContent: x[sort] ? (n === 1 ? '👑' : n) : '–' }),
       el('span', { className: 'nm', textContent: x.name + (x.id === me.id ? ' (я)' : '') }), el('span', { className: 'val', textContent: KIND[sort][1](x[sort]) }),
       el('small', { textContent: line(x) }));
     if (x[sort]) row.append(bar);
-    return row;
+    row.setAttribute('aria-expanded', opened.has(x.id));
+    if (!opened.has(x.id)) return [row];
+    const g = gifts(x.id);
+    return [row, el('ul', {}, ...(g.length ? g : ['Поки нічого.']).map(t => el('li', { textContent: t })))];
   }));
 }
 $('sorts').append(...Object.entries(KIND).map(([k, v]) => { const b = el('button', { textContent: v[0], onclick: () => { sort = k; save('sort', k); renderBoard(); } }); b.dataset.k = k; return b; }));
+
+/* ---------- черга ---------- */
+// Хід не зберігаємо, а рахуємо із записів: виправили чи стерли квартиру, і черга виправиться сама
+const when = v => v.d || v.t;
+function queue() {
+  const ps = players(), q = state['q:main'] || {}, order = Array.isArray(q.order) ? q.order : [], off = Array.isArray(q.off) ? q.off : [];
+  const at = p => { const i = order.indexOf(p.id); return i < 0 ? 999 : i; };
+  const all = [...ps].sort((a, b) => at(a) - at(b)).map(p => ({ ...p, on: !off.includes(p.id) }));
+  const from = i => { for (let n = 0; n < all.length; n++) { const p = all[(i + n) % all.length]; if (p.on) return p.id; } return null; };
+  let last = null;
+  for (const [, v] of flatsList()) if (v.s === 'done' && owner(v, ps) && (!last || when(v) > when(last))) last = v;
+  const idx = id => all.findIndex(p => p.id === id);
+  const manual = idx(q.turn) >= 0 && (!last || q.at > when(last));
+  return { all, turn: manual ? from(idx(q.turn)) : last ? from(idx(owner(last, ps).id) + 1) : from(0), q, last };
+}
+const mode = () => (state['q:main']?.mode === 'turn' ? 'turn' : 'floor');
+// поверхи роздаємо по колу згори вниз; у наступному під'їзді коло продовжується
+function floorMan(h, f) {
+  const on = queue().all.filter(p => p.on), o = on.find(p => p.id === state[`e:${h.id}:${f}`]?.id);
+  return o || on[(h.floors - f + (h.ent - 1) * (h.floors - h.from + 1)) % on.length];
+}
+function grid(h) {
+  const out = [];
+  for (let f = h.floors; f >= h.from; f--) { const man = mode() === 'floor' ? floorMan(h, f)?.id : null;
+    for (let i = 0; i < h.per; i++) { const n = h.first + (f - h.from) * h.per + i; out.push({ n, f, man, s: state[`f:${h.id}:${n}`]?.s || '' }); } }
+  return out;
+}
+let goTo = null;
+function renderNext(h) {
+  $('next').hidden = !h; if (!h) return;
+  const all = grid(h), fresh = all.filter(x => !x.s), back = all.filter(x => x.s === 'back'), mine = x => mode() === 'turn' || x.man === me.id;
+  const pickd = fresh.find(mine) || back.find(mine) || fresh[0] || back[0];
+  goTo = pickd && { h, ...pickd };
+  $('go').hidden = !pickd;
+  if (pickd) $('go').textContent = `${mine(pickd) ? 'Далі' : 'Мої поверхи готові, допоможи'}: кв. ${pickd.n}, поверх ${pickd.f}${pickd.s === 'back' ? ' (ще раз)' : ''}`;
+  $('left').textContent = pickd ? [`Ще не були: ${fresh.length}`, back.length && `Зайти ще раз: ${back.map(x => x.n).join(', ')}`].filter(Boolean).join('. ') : "Під'їзд пройдено повністю.";
+}
+$('go').onclick = () => goTo && openFlat(goTo.h, goTo.n, goTo.f);
+for (const b of $('modes').children) b.onclick = () => putQueue({ mode: b.dataset.m });
+function putQueue(ch) {
+  const { all, q, last } = queue(), t = Math.max(Date.now(), (q.t || 0) + 1, last ? when(last) + 1 : 0);
+  put({ 'q:main': { order: all.map(p => p.id), off: all.filter(p => !p.on).map(p => p.id), mode: mode(), ...(q.turn && { turn: q.turn, at: q.at }), ...ch, ...(ch.turn && { at: t }), t } });
+}
+function renderQueue(h) {
+  const { all, turn } = queue(), on = all.filter(p => p.on);
+  $('queue').hidden = on.length < 2;
+  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === mode());
+  const solo = mode() === 'floor', floors = {};
+  if (solo && h && on.length) for (let f = h.floors; f >= h.from; f--) (floors[floorMan(h, f).id] ??= []).push(f);
+  $('turnLbl').textContent = solo ? 'Мої поверхи тут' : 'Зараз заходить';
+  $('turnName').textContent = solo ? floors[me.id]?.join(', ') || '–' : all.find(p => p.id === turn)?.name || '';
+  $('order').replaceChildren(...on.filter(p => !solo || p.id !== me.id).map(p => {
+    if (solo) return el('span', { textContent: `${p.name}: ${floors[p.id]?.join(', ') || '–'}` });
+    const b = el('button', { textContent: p.name, onclick: () => putQueue({ turn: p.id }) }); b.setAttribute('aria-pressed', p.id === turn); return b;
+  }));
+  $('members').replaceChildren(...all.map((p, i) => {
+    const up = el('button', { textContent: '↑', disabled: !i, onclick: () => { const o = all.map(x => x.id); [o[i - 1], o[i]] = [o[i], o[i - 1]]; putQueue({ turn, order: o }); } });
+    up.setAttribute('aria-label', p.name + ': вище у черзі');
+    const sw = el('button', { textContent: p.on ? 'Прибрати' : 'Повернути', onclick: () => putQueue({ off: all.filter(x => x.id === p.id ? x.on : !x.on).map(x => x.id) }) });
+    return el('div', { className: 'member' }, el('span', { className: p.on ? '' : 'off', textContent: p.name }), up, sw);
+  }));
+}
 
 /* ---------- екран ---------- */
 const houses = () => Object.entries(state).filter(([k]) => k[0] === 'b').map(([k, v]) => ({ id: k.slice(2), ...v }))
@@ -278,16 +360,18 @@ function render() {
         b.setAttribute('aria-label', `Квартира ${n}${s ? ', ' + s.full : ''}${v?.sweet ? ', солодощі' : ''}`);
         row.append(b);
       }
-      wall.append(el('div', { className: 'floor' }, el('span', { textContent: f, title: 'Поверх ' + f }), row));
+      const on = queue().all.filter(p => p.on), man = mode() === 'floor' && on.length > 1 ? floorMan(h, f) : null;
+      const lab = el('button', { className: 'fl' + (man?.id === me.id ? ' my' : ''), disabled: !man, onclick: () => put({ [`e:${h.id}:${f}`]: { id: on[(on.findIndex(p => p.id === man.id) + 1) % on.length].id, t: Math.max(Date.now(), (state[`e:${h.id}:${f}`]?.t || 0) + 1) } }) }, 'Поверх ' + f, el('b', { textContent: man ? man.name : '' }));
+      wall.append(el('div', { className: 'floor' }, lab, row));
     }
     wall.append(el('div', { className: 'door' }));
     $('house').replaceChildren(el('div', { className: 'roof' }), wall, el('div', { className: 'ground' }));
     if (focus) $('house').querySelector(`[data-flat="${focus}"]`)?.focus({ preventScroll: true });
   }
 
-  renderBoard();
+  renderQueue(h); renderNext(h); renderBoard();
   const ps = players(), flats = flatsList(), done = flats.filter(([, v]) => v.s === 'done');
-  $('sum').replaceChildren(...[[done.reduce((a, [, v]) => a + uah(v), 0) + ' ₴', 'разом грошей'], [done.filter(([, v]) => v.sweet).length, 'разом солодощів'], [done.length, 'разом квартир']]
+  $('sum').replaceChildren(...[[done.reduce((a, [, v]) => a + uah(v), 0) + ' ₴', 'разом грошей'], [done.filter(([, v]) => v.sweet).length, 'разом солодощів'], [done.length, 'разом відкрили']]
     .map(([a, b]) => el('div', {}, el('b', { textContent: a }), el('span', { textContent: b }))));
   $('log').replaceChildren(...flats.sort((a, b) => b[1].t - a[1].t).slice(0, 30).map(([k, v]) => {
     const [, b, n] = k.split(':');
@@ -307,12 +391,16 @@ function fillFlat(v) {
   const ps = players();
   $('who').replaceChildren(...ps.map(p => { const b = el('button', { type: 'button', textContent: p.name + (p.id === me.id ? ' (я)' : ''), onclick: () => setBy(p.id) }); b.dataset.id = p.id; return b; }));
   $('whoBox').hidden = ps.length < 2;
+  // кожен ходить зі своїм телефоном, тому це я; якщо поверх друга без телефону, то він
+  const man = mode() === 'floor' ? floorNow : null, guess = mode() === 'turn' ? queue().turn || me.id : man && state['p:' + man]?.np ? man : me.id;
   // правка чужого запису не забирає його собі
-  setBy(v.s === 'done' && owner(v, ps)?.id || me.id);
+  setBy((v.s === 'done' || v.s === 'shut') && owner(v, ps)?.id || guess);
   $('money').value = uah(v) || ''; $('note').value = v.note || '';
   setSweet(!!v.sweet); setPick(v.s || ''); openT = v.t || 0; armed = '';
 }
+let floorNow = null;
 function openFlat(h, n, f) {
+  floorNow = floorMan(h, f)?.id;
   flat = `f:${h.id}:${n}`;
   $('flatTitle').textContent = `Квартира ${n}, поверх ${f}`;
   warn(); fillFlat(state[flat] || {}); $('flatDlg').showModal();
@@ -329,8 +417,9 @@ function saveFlat(s) {
     armed = s + '!';
     return warn(`Тут записано: ${gain(now)}. Натисни ще раз, щоб стерти.`);
   }
-  const done = s === 'done';
-  put({ [flat]: { s, sum: done ? Math.min(99999, uah({ sum: $('money').value })) : 0, sweet: done && isSweet(), note: s ? $('note').value.trim() : '', by, who: me.name, t: Math.max(Date.now(), openT + 1) } });
+  const done = s === 'done', t = Math.max(Date.now(), openT + 1);
+  // d: коли відкрили вперше, щоб пізніша правка суми не зсувала чергу
+  put({ [flat]: { s, ...(done && { d: now.s === 'done' ? when(now) : t }), sum: done ? Math.min(99999, uah({ sum: $('money').value })) : 0, sweet: done && isSweet(), note: s ? $('note').value.trim() : '', by, who: me.name, t } });
   $('flatDlg').close();
 }
 $('states').append(...Object.entries(S).map(([k, v]) => {
@@ -413,7 +502,7 @@ $('del').onclick = () => {
   if (!confirmDel) { confirmDel = true; $('del').textContent = 'Так, видалити';
     const n = flatsList().filter(([k, v]) => k.startsWith(`f:${editing}:`) && v.s === 'done');
     $('houseWarn').textContent = `Зникне в усіх${n.length ? `. З рахунку знімуться квартири: ${n.length}, гроші: ${n.reduce((a, [, v]) => a + uah(v), 0)} ₴` : ''}.`; $('houseWarn').hidden = false; return; }
-  put(Object.fromEntries(Object.keys(state).filter(k => k === 'b:' + editing || k.startsWith(`f:${editing}:`)).map(k => [k, null])));
+  put(Object.fromEntries(Object.keys(state).filter(k => k === 'b:' + editing || k.startsWith(`f:${editing}:`) || k.startsWith(`e:${editing}:`)).map(k => [k, null])));
   $('houseDlg').close();
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
@@ -428,7 +517,7 @@ $('copy').onclick = async () => {
 $('friendForm').onsubmit = e => {
   e.preventDefault(); const name = $('friend').value.trim(); if (!name) return;
   if (people().some(n => n.toLowerCase() === name.toLowerCase())) return tell(`${name} уже є у списку.`);
-  put({ ['p:' + rnd(6)]: { name, t: Date.now() } }); $('friend').value = '';
+  put({ ['p:' + rnd(6)]: { name, np: true, t: Date.now() } }); $('friend').value = '';
 };
 $('renameForm').onsubmit = e => {
   e.preventDefault(); const name = $('rename').value.trim(); if (!name) return;
