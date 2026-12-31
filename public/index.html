@@ -100,7 +100,6 @@ dialog::backdrop{background:#061517b8}
       <label>Посилання на нашу кімнату: за ним відкриється все записане<input id="link" readonly></label><button id="copy">Скопіювати посилання</button>
       <div><b>Хто з нами ходить</b><p>Натисни на назву поверху, щоб віддати його іншому. Хто приєднався посеред під'їзду, починає з наступного.</p></div>
       <div id="members" class="set"></div>
-      <form id="friendForm"><label>Друг ходить без телефону чи інтернету? Впиши ім'я, а його квартири записуватимеш ти. Хто має посилання, того додавати не треба.<input id="friend" maxlength="20" required placeholder="Ім'я"></label><button>Додати друга</button></form>
       <form id="renameForm"><label>Моє ім'я<input id="rename" maxlength="20" required></label><button>Змінити ім'я</button></form>
       <button id="fresh">Почати з нуля в новій кімнаті</button>
     </div></details>
@@ -180,6 +179,7 @@ async function sync() {
   try {
     if (got instanceof Error) throw got;
     server = got;
+    if (!server['p:' + me.id] && !pending['p:' + me.id]) { pending['p:' + me.id] = { name: me.name, t: Date.now() }; base['p:' + me.id] = 0; }
     // поки ми були без мережі, друг міг записати ту саму квартиру: його «Посіяли» не затираємо
     for (const [k, v] of Object.entries(pending)) {
       const o = server[k];
@@ -305,7 +305,7 @@ function look(h, n) {
 function crewOf(h) {
   const on = queue().all.filter(p => p.on), ids = state['c:' + h.id]?.ids;
   if (!Array.isArray(ids)) return { crew: on, active: on, late: [] };
-  const crew = ids.map(id => queue().all.find(p => p.id === id)).filter(Boolean), active = crew.filter(p => p.on);
+  const crew = ids.map(id => queue().all.find(p => p.id === id) || { id, on: false }), active = crew.filter(p => p.on);
   return active.length ? { crew, active, late: on.filter(p => !ids.includes(p.id)) } : { crew: on, active: on, late: [] };
 }
 // поверхи роздаємо по колу згори вниз; у наступному під'їзді коло продовжується
@@ -381,6 +381,7 @@ function putQueue(ch) {
   const { all, q, last } = queue(), t = Math.max(Date.now(), (q.t || 0) + 1, last ? when(last) + 1 : 0);
   put({ 'q:main': { order: all.map(p => p.id), off: all.filter(p => !p.on).map(p => p.id), mode: mode(), ...(q.turn && { turn: q.turn, at: q.at }), ...ch, ...(ch.turn && { at: t }), t } });
 }
+let sure = '';
 function renderQueue(h) {
   const { all, turn } = queue(), on = all.filter(p => p.on);
   $('queue').hidden = on.length < 2;
@@ -401,7 +402,13 @@ function renderQueue(h) {
   $('members').replaceChildren(...all.map((p, i) => {
     const up = el('button', { textContent: '↑', disabled: !i, onclick: () => { const o = all.map(x => x.id); [o[i - 1], o[i]] = [o[i], o[i - 1]]; putQueue({ turn, order: o }); } });
     up.setAttribute('aria-label', p.name + ': вище у черзі');
-    const sw = el('button', { textContent: p.on ? 'Прибрати' : 'Повернути', onclick: () => putQueue({ off: all.filter(x => x.id === p.id ? x.on : !x.on).map(x => x.id) }) });
+    // без записів видаляємо зовсім; у кого є записи, той лише не ходить далі, щоб його гроші не зникли
+    const recs = flatsList().filter(([, v]) => owner(v, players())?.id === p.id), gone = !recs.length || state['p:' + p.id]?.np;
+    const sw = el('button', { textContent: sure === p.id ? 'Точно?' : gone ? 'Видалити' : p.on ? 'Не ходить' : 'Повернути', hidden: p.id === me.id, onclick: () => {
+      if (!gone) return putQueue({ off: all.filter(x => x.id === p.id ? x.on : !x.on).map(x => x.id) });
+      if (sure !== p.id) { sure = p.id; return renderQueue(h); }
+      sure = ''; put(Object.fromEntries([['p:' + p.id, null], ...recs.map(([k]) => [k, null])]));
+    } });
     return el('div', { className: 'member' }, el('span', { className: p.on ? '' : 'off', textContent: p.name }), up, sw);
   }));
 }
@@ -616,11 +623,6 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('link').value); $('copy').textContent = 'Скопійовано'; }
   catch { $('link').focus(); $('copy').textContent = 'Виділено, скопіюй вручну'; }
   setTimeout(() => $('copy').textContent = 'Скопіювати посилання', 2500);
-};
-$('friendForm').onsubmit = e => {
-  e.preventDefault(); const name = $('friend').value.trim(); if (!name) return;
-  if (people().some(n => n.toLowerCase() === name.toLowerCase())) return tell(`${name} уже є у списку.`);
-  put({ ['p:' + rnd(6)]: { name, np: true, t: Date.now() } }); $('friend').value = '';
 };
 $('renameForm').onsubmit = e => {
   e.preventDefault(); const name = $('rename').value.trim(); if (!name) return;
