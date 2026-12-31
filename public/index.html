@@ -52,7 +52,7 @@ details{border-top:2px solid #2d5a5e;padding:6px 0}summary{cursor:pointer;paddin
 dialog{width:min(100%,520px);max-width:none;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:#1a474d;color:var(--snow);padding:20px 16px 26px;max-height:92vh;overflow:auto}
 dialog::backdrop{background:#061517b8}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-#states{display:grid;grid-template-columns:1fr 1fr;gap:8px}#states button{min-height:60px;border:3px solid transparent}#states [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #0b2529}
+#states{display:grid;grid-template-columns:1fr 1fr;gap:8px}#states button{min-height:60px;border:3px solid transparent}#sweet{border:3px solid transparent}#sweet[aria-pressed=true]{background:#ff9ec4;color:#3d0a20;border-color:#fff}#states [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #0b2529}
 @media(min-width:700px){dialog{margin:auto;border-radius:20px}}
 </style>
 </head>
@@ -81,7 +81,8 @@ dialog::backdrop{background:#061517b8}
     <div id="states"></div>
     <label>Скільки дали, грн<input id="money" type="number" inputmode="numeric" min="0" max="99999"></label>
     <div class="row" id="quick"></div>
-    <label>Нотатка<input id="note" maxlength="60" placeholder="Напр.: солодощі, злий пес"></label>
+    <button type="button" id="sweet" aria-pressed="false">🍬 Дали солодощі</button>
+    <label>Нотатка<input id="note" maxlength="60" placeholder="Напр.: злий пес"></label>
     <div class="row"><button type="button" id="clear">Очистити</button><button class="main">Зберегти</button></div>
   </form>
 </dialog>
@@ -184,9 +185,9 @@ function render() {
       for (let i = 0; i < h.per; i++) {
         const n = h.first + (f - h.from) * h.per + i, v = state[`f:${h.id}:${n}`], s = S[v?.s];
         const b = el('button', { className: 'flat ' + (s ? v.s : ''), onclick: () => openFlat(h, n, f) }, String(n),
-          el('small', { textContent: s ? (v.s === 'done' && v.sum ? v.sum + '₴' : s.short) : '' }));
+          el('small', { textContent: s ? (v.s !== 'done' ? s.short : v.sweet ? (v.sum || '') + '🍬' : v.sum ? v.sum + '₴' : s.short) : '' }));
         b.dataset.flat = n;
-        b.setAttribute('aria-label', `Квартира ${n}${s ? ', ' + s.full : ''}`);
+        b.setAttribute('aria-label', `Квартира ${n}${s ? ', ' + s.full : ''}${v?.sweet ? ', солодощі' : ''}`);
         row.append(b);
       }
       wall.append(el('div', { className: 'floor' }, el('span', { textContent: f, title: 'Поверх ' + f }), row));
@@ -197,28 +198,30 @@ function render() {
   }
 
   const flats = Object.entries(state).filter(([k, v]) => k[0] === 'f' && S[v.s] && state['b:' + k.split(':')[1]]);
-  const done = flats.filter(([, v]) => v.s === 'done'), money = done.reduce((a, [, v]) => a + (+v.sum || 0), 0), ppl = people().length || 1;
-  $('sum').replaceChildren(...[[done.length, 'посіяли квартир'], [money + ' ₴', 'разом'], [Math.floor(money / ppl) + ' ₴', `кожному, якщо на ${ppl}`]]
+  const done = flats.filter(([, v]) => v.s === 'done'), money = done.reduce((a, [, v]) => a + (+v.sum || 0), 0), ppl = people().length || 1, sweets = done.filter(([, v]) => v.sweet).length;
+  $('sum').replaceChildren(...[[done.length, 'посіяли квартир' + (sweets ? `, солодощі: ${sweets}` : '')], [money + ' ₴', 'разом'], [Math.floor(money / ppl) + ' ₴', `кожному, якщо на ${ppl}`]]
     .map(([a, b]) => el('div', {}, el('b', { textContent: a }), el('span', { textContent: b }))));
   $('log').replaceChildren(...flats.sort((a, b) => b[1].t - a[1].t).slice(0, 30).map(([k, v]) => {
     const [, b, n] = k.split(':');
     return el('div', {}, el('b', { textContent: `Кв. ${n}: ${S[v.s].full}` }),
-      ` ${v.sum ? v.sum + ' ₴ ' : ''}${v.note ? '(' + v.note + ') ' : ''}· ${title(state['b:' + b])} · ${v.who}, ${new Date(v.t).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })}`);
+      ` ${v.sum ? v.sum + ' ₴ ' : ''}${v.sweet ? '🍬 ' : ''}${v.note ? '(' + v.note + ') ' : ''}· ${title(state['b:' + b])} · ${v.who}, ${new Date(v.t).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })}`);
   }));
   if (!flats.length) $('log').textContent = 'Поки порожньо.';
 }
 
 /* ---------- квартира ---------- */
 function setPick(s) { pick = s; for (const b of $('states').children) b.setAttribute('aria-pressed', b.dataset.s === s); }
+const setSweet = on => $('sweet').setAttribute('aria-pressed', on);
+const isSweet = () => $('sweet').getAttribute('aria-pressed') === 'true';
 function openFlat(h, n, f) {
   flat = `f:${h.id}:${n}`;
   const v = state[flat] || {};
   $('flatTitle').textContent = `Квартира ${n}, поверх ${f}`;
   $('money').value = v.sum || ''; $('note').value = v.note || '';
-  setPick(v.s || ''); $('flatDlg').showModal();
+  setSweet(!!v.sweet); setPick(v.s || ''); $('flatDlg').showModal();
 }
 function saveFlat(s) {
-  put({ [flat]: { s, sum: s === 'done' ? Math.max(0, Math.round(+$('money').value || 0)) : 0, note: s ? $('note').value.trim() : '', who: me.name, t: Date.now() } });
+  put({ [flat]: { s, sum: s === 'done' ? Math.max(0, Math.round(+$('money').value || 0)) : 0, sweet: s === 'done' && isSweet(), note: s ? $('note').value.trim() : '', who: me.name, t: Date.now() } });
   $('flatDlg').close();
 }
 $('states').append(...Object.entries(S).map(([k, v]) => {
@@ -226,6 +229,7 @@ $('states').append(...Object.entries(S).map(([k, v]) => {
   b.dataset.s = k; return b;
 }));
 $('quick').append(...[20, 50, 100, 200].map(n => el('button', { type: 'button', textContent: '+' + n, onclick: () => { $('money').value = (+$('money').value || 0) + n; setPick('done'); } })));
+$('sweet').onclick = () => { setSweet(!isSweet()); setPick('done'); };
 $('money').oninput = () => setPick('done');
 $('flatForm').onsubmit = e => { e.preventDefault(); saveFlat(pick || 'done'); };
 $('clear').onclick = () => saveFlat('');
