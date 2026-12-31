@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Посіваємо разом</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#12383d;--deep:#0b2529;--wall:#a8452d;--edge:#7c2f1f;--snow:#f4f7f2;--wheat:#ffd45e;--ink2:#b9d0cd;--back:#8fd3ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--snow);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:20px 16px 48px}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;line-height:1.1;margin:0}h1{font-size:clamp(25px,7.4vw,38px)}h2{font-size:20px}
+button,input{font:inherit;color:inherit;min-height:48px;border-radius:10px;border:0;padding:8px 14px}
+button{background:var(--deep);cursor:pointer;font-weight:600}
+input{background:var(--deep);width:100%;border:2px solid #3c686c}
+:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.main{background:var(--wheat);color:#2b2005}
+label{display:block;font-size:15px;color:var(--ink2)}label input{color:var(--snow);margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+form{display:grid;gap:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#start{padding-top:9vh;display:grid;gap:22px}#start p{margin:0;color:var(--ink2)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sync{color:var(--ink2);font-size:14px;margin:6px 0 16px}#sync.bad{color:var(--wheat)}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px}
+#tabs button{flex:none;border:2px solid transparent}#tabs [aria-pressed=true]{background:var(--snow);color:#12383d}
+
+#house{margin-top:12px;filter:none}
+.roof{height:26px;background:var(--snow);border-radius:16px 16px 5px 5px;margin:0 -5px}
+.wall{background:var(--wall);padding:14px 10px 0;border-right:9px solid var(--edge)}
+.floor{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:10px}
+.floor>span{font-size:14px;text-align:center;color:#ffe3d8}
+.flats{display:grid;gap:7px}
+.flat{min-height:54px;padding:3px 0;border-radius:4px;background:#1d2f33;border:2px solid var(--edge);line-height:1.15;font-size:16px;transition:background .3s}
+.flat small{display:block;font-size:13px;font-weight:400;min-height:15px;overflow:hidden;white-space:nowrap}
+.done{background:var(--wheat);color:#2b2005}.back{background:var(--back);color:#08283a}.no{background:#5d2417;color:#f3cbbd}.here{background:var(--snow);color:#12383d}.flat.here{outline:3px solid var(--snow)}
+.door{width:74px;height:62px;margin:auto;background:#3b241c;border:5px solid var(--edge);border-bottom:0;border-radius:6px 6px 0 0;position:relative}
+.door:after{content:"";position:absolute;right:9px;top:28px;width:7px;height:7px;border-radius:9px;background:var(--wheat)}
+.ground{height:18px;background:var(--snow);border-radius:9px;margin:0 -8px}
+#empty{padding:36px 0;color:var(--ink2)}
+#under{margin-top:14px}
+#sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0}
+#sum b{display:block;font:700 24px/1.2 Unbounded,system-ui}#sum span{font-size:14px;color:var(--ink2)}
+details{border-top:2px solid #2d5a5e;padding:6px 0}summary{cursor:pointer;padding:10px 0;font-weight:600}details p{margin:0 0 12px}
+#log div{padding:7px 0;color:var(--ink2);overflow-wrap:anywhere}#log b{color:var(--snow)}
+
+dialog{width:min(100%,520px);max-width:none;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:#1a474d;color:var(--snow);padding:20px 16px 26px;max-height:92vh;overflow:auto}
+dialog::backdrop{background:#061517b8}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#states{display:grid;grid-template-columns:1fr 1fr;gap:8px}#states button{min-height:60px;border:3px solid transparent}#states [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #0b2529}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+</style>
+</head>
+<body>
+<main>
+  <section id="start" hidden>
+    <h1>Посіваємо разом</h1>
+    <p id="startText"></p>
+    <form id="joinForm"><label>Твоє ім'я<input id="name" maxlength="20" required autocomplete="nickname"></label><button class="main" id="joinBtn"></button></form>
+  </section>
+  <section id="app" hidden>
+    <header><h1>Посіваємо</h1><button class="main" id="invite">Покликати друзів</button></header>
+    <p id="sync" role="status">Підключаюсь…</p>
+    <nav id="tabs" aria-label="Під'їзди"></nav>
+    <div id="house"></div>
+    <div id="under" class="row"><button id="edit">Змінити під'їзд</button></div>
+    <div id="sum"></div>
+    <details><summary>Останні записи</summary><div id="log"></div></details>
+    <details><summary>Що казати</summary><p>Сію, сію, посіваю,<br>З Новим роком вас вітаю!<br>На щастя, на здоров'я,<br>На Новий рік,<br>Щоб уродило краще, ніж торік:<br>Жито, пшениця<br>І всяка пашниця!</p></details>
+  </section>
+</main>
+
+<dialog id="flatDlg" aria-labelledby="flatTitle">
+  <div class="top"><h2 id="flatTitle"></h2><button type="button" data-close>Закрити</button></div>
+  <form id="flatForm">
+    <div id="states"></div>
+    <label>Скільки дали, грн<input id="money" type="number" inputmode="numeric" min="0" max="99999"></label>
+    <div class="row" id="quick"></div>
+    <label>Нотатка<input id="note" maxlength="60" placeholder="Напр.: солодощі, злий пес"></label>
+    <div class="row"><button type="button" id="clear">Очистити</button><button class="main">Зберегти</button></div>
+  </form>
+</dialog>
+
+<dialog id="houseDlg" aria-labelledby="houseTitle">
+  <div class="top"><h2 id="houseTitle"></h2><button type="button" data-close>Закрити</button></div>
+  <form id="houseForm">
+    <div class="row"><label>Будинок<input id="hName" maxlength="24" required placeholder="Напр.: Миру 12"></label><label>Під'їзд<input id="hEnt" type="number" inputmode="numeric" min="1" max="50" required></label></div>
+    <div class="row"><label>Поверхів<input id="hFloors" type="number" inputmode="numeric" min="1" max="30" required></label><label>Квартир на поверсі<input id="hPer" type="number" inputmode="numeric" min="1" max="8" required></label></div>
+    <div class="row"><label>Перша квартира<input id="hFirst" type="number" inputmode="numeric" min="1" max="2000" required></label><label>З якого поверху<input id="hFrom" type="number" inputmode="numeric" min="1" max="5" required></label></div>
+    <div class="row"><button type="button" id="del">Видалити</button><button class="main">Зберегти</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const S = {
+  done: { full: 'Посіяли', short: '✓' },
+  here: { full: 'Ми зараз тут', short: 'тут' },
+  back: { full: 'Зайти ще раз', short: 'ще' },
+  no:   { full: 'Не заходити', short: '✕' },
+};
+const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+let me = load('me', null), room = null, server = {}, pending = {}, state = {}, cur = null, flat = null, pick = '', editing = null, busy = false, shown = '', confirmDel = false;
+
+/* ---------- синхронізація ---------- */
+const overlay = () => {
+  state = { ...server };
+  for (const [k, v] of Object.entries(pending)) v === null ? delete state[k] : state[k] = v;
+  save('data:' + room, server); save('wait:' + room, pending);
+  render();
+};
+const put = changes => { Object.assign(pending, changes); overlay(); sync(); };
+async function api(set) {
+  const r = await fetch('/api/room?room=' + room, { signal: AbortSignal.timeout(10000),
+    ...(set && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ set }) }) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j.data;
+}
+async function sync() {
+  if (busy || !room || !me) return;
+  busy = true;
+  try {
+    server = await api();
+    // поки ми були без мережі, друг міг записати новіше: тоді лишаємо його запис
+    for (const [k, v] of Object.entries(pending)) if (v && server[k] && server[k].t > v.t) delete pending[k];
+    const batch = Object.entries(pending).slice(0, 400);
+    if (batch.length) {
+      server = await api(Object.fromEntries(batch));
+      for (const [k, v] of batch) if (pending[k] === v) delete pending[k];
+    }
+    overlay(); note();
+  } catch (e) { note(e.message); }
+  busy = false;
+}
+function note(err) {
+  const n = Object.keys(pending).length;
+  $('sync').className = err ? 'bad' : '';
+  $('sync').textContent = err === 'no-db' ? 'База ще не підключена: записи лише на цьому телефоні'
+    : err === 'full' ? 'Забагато записів: створіть нову кімнату'
+    : err ? `Немає зв'язку. ${n ? 'Не відправлено записів: ' + n + ', надішлю сам' : 'Показую останнє, що було'}`
+    : 'Разом: ' + people().join(', ');
+}
+const people = () => Object.keys(state).filter(k => k[0] === 'p').map(k => state[k].name).sort();
+
+/* ---------- екран ---------- */
+const houses = () => Object.entries(state).filter(([k]) => k[0] === 'b').map(([k, v]) => ({ id: k.slice(2), ...v }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'uk', { numeric: true }) || a.ent - b.ent);
+const title = h => `${h.name}, під'їзд ${h.ent}`;
+const last = h => h.first + (h.floors - h.from + 1) * h.per - 1;
+
+function render() {
+  const sig = JSON.stringify([state, cur]);
+  if (sig === shown) return;
+  shown = sig;
+  const hs = houses();
+  if (!hs.some(h => h.id === cur)) cur = hs[0]?.id ?? null;
+  const h = hs.find(x => x.id === cur);
+  const x = $('tabs').scrollLeft;
+  $('tabs').replaceChildren(...hs.map(b => {
+    const t = el('button', { textContent: title(b), onclick: () => { cur = b.id; render(); } });
+    t.setAttribute('aria-pressed', b.id === cur); return t;
+  }), el('button', { id: 'add', textContent: "+ Під'їзд", onclick: () => openHouse() }));
+  $('tabs').scrollLeft = x;
+  $('under').hidden = !h;
+
+  const focus = document.activeElement?.dataset?.flat;
+  if (!h) $('house').replaceChildren(el('p', { id: 'empty', textContent: "Додай перший під'їзд: скільки поверхів і квартир. Вікна засвітяться там, де вже посіяли." }));
+  else {
+    const wall = el('div', { className: 'wall' });
+    for (let f = h.floors; f >= h.from; f--) {
+      const row = el('div', { className: 'flats' });
+      row.style.gridTemplateColumns = `repeat(${h.per},minmax(0,1fr))`;
+      for (let i = 0; i < h.per; i++) {
+        const n = h.first + (f - h.from) * h.per + i, v = state[`f:${h.id}:${n}`], s = S[v?.s];
+        const b = el('button', { className: 'flat ' + (s ? v.s : ''), onclick: () => openFlat(h, n, f) }, String(n),
+          el('small', { textContent: s ? (v.s === 'done' && v.sum ? v.sum + '₴' : s.short) : '' }));
+        b.dataset.flat = n;
+        b.setAttribute('aria-label', `Квартира ${n}${s ? ', ' + s.full : ''}`);
+        row.append(b);
+      }
+      wall.append(el('div', { className: 'floor' }, el('span', { textContent: f, title: 'Поверх ' + f }), row));
+    }
+    wall.append(el('div', { className: 'door' }));
+    $('house').replaceChildren(el('div', { className: 'roof' }), wall, el('div', { className: 'ground' }));
+    if (focus) $('house').querySelector(`[data-flat="${focus}"]`)?.focus({ preventScroll: true });
+  }
+
+  const flats = Object.entries(state).filter(([k, v]) => k[0] === 'f' && S[v.s] && state['b:' + k.split(':')[1]]);
+  const done = flats.filter(([, v]) => v.s === 'done'), money = done.reduce((a, [, v]) => a + (+v.sum || 0), 0), ppl = people().length || 1;
+  $('sum').replaceChildren(...[[done.length, 'посіяли квартир'], [money + ' ₴', 'разом'], [Math.floor(money / ppl) + ' ₴', `кожному, якщо на ${ppl}`]]
+    .map(([a, b]) => el('div', {}, el('b', { textContent: a }), el('span', { textContent: b }))));
+  $('log').replaceChildren(...flats.sort((a, b) => b[1].t - a[1].t).slice(0, 30).map(([k, v]) => {
+    const [, b, n] = k.split(':');
+    return el('div', {}, el('b', { textContent: `Кв. ${n}: ${S[v.s].full}` }),
+      ` ${v.sum ? v.sum + ' ₴ ' : ''}${v.note ? '(' + v.note + ') ' : ''}· ${title(state['b:' + b])} · ${v.who}, ${new Date(v.t).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })}`);
+  }));
+  if (!flats.length) $('log').textContent = 'Поки порожньо.';
+}
+
+/* ---------- квартира ---------- */
+function setPick(s) { pick = s; for (const b of $('states').children) b.setAttribute('aria-pressed', b.dataset.s === s); }
+function openFlat(h, n, f) {
+  flat = `f:${h.id}:${n}`;
+  const v = state[flat] || {};
+  $('flatTitle').textContent = `Квартира ${n}, поверх ${f}`;
+  $('money').value = v.sum || ''; $('note').value = v.note || '';
+  setPick(v.s || ''); $('flatDlg').showModal();
+}
+function saveFlat(s) {
+  put({ [flat]: { s, sum: s === 'done' ? Math.max(0, Math.round(+$('money').value || 0)) : 0, note: s ? $('note').value.trim() : '', who: me.name, t: Date.now() } });
+  $('flatDlg').close();
+}
+$('states').append(...Object.entries(S).map(([k, v]) => {
+  const b = el('button', { type: 'button', className: k, textContent: v.full, onclick: () => k === 'done' ? setPick(k) : saveFlat(k) });
+  b.dataset.s = k; return b;
+}));
+$('quick').append(...[20, 50, 100, 200].map(n => el('button', { type: 'button', textContent: '+' + n, onclick: () => { $('money').value = (+$('money').value || 0) + n; setPick('done'); } })));
+$('money').oninput = () => setPick('done');
+$('flatForm').onsubmit = e => { e.preventDefault(); saveFlat(pick || 'done'); };
+$('clear').onclick = () => saveFlat('');
+
+/* ---------- під'їзд ---------- */
+function openHouse(h) {
+  editing = h?.id || null; confirmDel = false;
+  const p = houses().find(x => x.id === cur);
+  // новий під'їзд продовжує нумерацію поточного
+  const v = h || (p ? { ...p, ent: p.ent + 1, first: last(p) + 1 } : { name: '', ent: 1, floors: 5, per: 4, first: 1, from: 1 });
+  $('houseTitle').textContent = h ? "Змінити під'їзд" : "Новий під'їзд";
+  $('hName').value = v.name; $('hEnt').value = v.ent; $('hFloors').value = v.floors; $('hPer').value = v.per; $('hFirst').value = v.first; $('hFrom').value = v.from;
+  $('del').hidden = !h; $('del').textContent = 'Видалити'; $('houseDlg').showModal();
+}
+$('edit').onclick = () => openHouse(houses().find(h => h.id === cur));
+$('hFloors').oninput = $('hFrom').oninput = () => $('hFrom').setCustomValidity(+$('hFrom').value > +$('hFloors').value ? 'Більше, ніж поверхів у будинку' : '');
+$('houseForm').onsubmit = e => {
+  e.preventDefault();
+  cur = editing || rnd(6);
+  put({ ['b:' + cur]: { name: $('hName').value.trim(), ent: +$('hEnt').value, floors: +$('hFloors').value, per: +$('hPer').value, first: +$('hFirst').value, from: +$('hFrom').value, t: Date.now() } });
+  $('houseDlg').close();
+};
+$('del').onclick = () => {
+  if (!confirmDel) { confirmDel = true; $('del').textContent = 'Точно, для всіх?'; return; }
+  put(Object.fromEntries(Object.keys(state).filter(k => k === 'b:' + editing || k.startsWith(`f:${editing}:`)).map(k => [k, null])));
+  $('houseDlg').close();
+};
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+/* ---------- вхід ---------- */
+$('invite').onclick = async () => {
+  const url = location.origin + '/#' + room;
+  try {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'Посіваємо разом', url });
+    await navigator.clipboard.writeText(url); $('invite').textContent = 'Скопійовано';
+  } catch (e) { if (e.name !== 'AbortError') { $('sync').textContent = url; return; } }
+  setTimeout(() => $('invite').textContent = 'Покликати друзів', 2000);
+};
+$('joinForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('name').value.trim(); if (!name) return;
+  me = { id: me?.id || rnd(6), name }; save('me', me);
+  if (!room) { room = rnd(12); history.replaceState(null, '', '#' + room); }
+  enter();
+};
+function enter() {
+  save('room', room);
+  server = load('data:' + room, {}); pending = load('wait:' + room, {});
+  $('start').hidden = true; $('app').hidden = false;
+  if (state['p:' + me.id]?.name !== me.name) pending['p:' + me.id] = { name: me.name, t: Date.now() };
+  overlay(); sync();
+}
+function boot() {
+  const h = location.hash.slice(1);
+  room = /^[a-z0-9]{12}$/.test(h) ? h : load('room', null);
+  server = {}; pending = {}; state = {}; cur = null; shown = '';
+  if (room) history.replaceState(null, '', '#' + room);
+  if (me && room) return enter();
+  $('app').hidden = true; $('start').hidden = false;
+  $('startText').textContent = room ? "Друзі вже чекають. Напиши ім'я, щоб було видно, хто що записав." : 'Записуйте квартири з кількох телефонів, щоб не дзвонити двічі в одні двері.';
+  $('joinBtn').textContent = room ? 'Приєднатися' : 'Почати';
+}
+addEventListener('hashchange', () => { if (location.hash.slice(1) !== room) boot(); });
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => document.hidden || sync());
+setInterval(() => document.hidden || sync(), 4000);
+boot();
+}
+</script>
+</body>
+</html>

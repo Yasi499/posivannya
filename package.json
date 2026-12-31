@@ -1,0 +1,6 @@
+{
+  "name": "posivannya",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node dev.js" }
+}
