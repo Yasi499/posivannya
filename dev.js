@@ -13,6 +13,10 @@ http.createServer(async (req, res) => {
     res.json = (o) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
     return handler(req, res);
   }
+  if (url.pathname === '/sw.js') {
+    res.setHeader('Content-Type', 'text/javascript');
+    return res.end(await readFile(new URL('./public/sw.js', import.meta.url)));
+  }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.end(await readFile(new URL('./public/index.html', import.meta.url)));
 }).listen(3000, () => console.log('http://localhost:3000'));

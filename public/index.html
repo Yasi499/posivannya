@@ -605,6 +605,8 @@ addEventListener('online', sync);
 document.addEventListener('visibilitychange', () => document.hidden || sync());
 setInterval(() => document.hidden || sync(), 4000);
 boot();
+// зберігаємо сторінку для відкриття без інтернету
+navigator.serviceWorker?.register('/sw.js').then(() => caches.open('page')).then(c => c.add('/')).catch(() => {});
 }
 </script>
 </body>
