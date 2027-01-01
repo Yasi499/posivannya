@@ -60,6 +60,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .lead small{grid-column:2/4;font-size:14px;color:var(--ink2)}.lead i{grid-column:2/4;height:8px;border-radius:8px;background:var(--wheat);min-width:4px}
 #board .lead{width:100%;background:none;border-radius:0;font-weight:400;text-align:left}#board ul{margin:0 0 12px;padding:0 0 0 42px;list-style:none;font-size:15px;color:var(--ink2)}#board li{padding:3px 0;overflow-wrap:anywhere}
 #flatForm.ro>*:not(#been):not(#flatWarn){display:none!important}
+#froms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}#froms button{padding:6px 2px;border:3px solid transparent}#froms [aria-pressed=true],#noEnt[aria-pressed=true]{background:var(--snow);color:#12383d}#fromHint{margin:6px 0 0;font-size:15px;color:var(--ink2)}
+.none{padding:2px 2px 12px;font-size:15px;color:#ffe3d8;opacity:.75}
 #been{margin:0;white-space:pre-line;color:var(--ink2)}#been:empty{display:none}
 #who button{flex:0 1 auto;border:3px solid transparent;overflow-wrap:anywhere}#who [aria-pressed=true]{background:var(--snow);color:#12383d;border-color:var(--wheat)}
 .set{display:grid;gap:12px;padding-bottom:12px}
@@ -131,9 +133,11 @@ dialog::backdrop{background:#061517b8}
 <dialog id="houseDlg" aria-labelledby="houseTitle">
   <div class="top"><h2 id="houseTitle"></h2><button type="button" data-close>Закрити</button></div>
   <form id="houseForm">
-    <div class="row"><label>Будинок<input id="hName" maxlength="24" required placeholder="Напр.: Миру 12"></label><label>Під'їзд<input id="hEnt" type="number" inputmode="numeric" min="1" max="50" required></label></div>
+    <div class="row"><label>Будинок<input id="hName" maxlength="24" required placeholder="Напр.: Миру 12"></label><label>Під'їзд<input id="hEnt" type="number" inputmode="numeric" min="1" max="50" placeholder="немає"></label></div>
+    <button type="button" id="noEnt" aria-pressed="false">Без під'їзду</button>
     <div class="row"><label>Поверхів<input id="hFloors" type="number" inputmode="numeric" min="1" max="30" required></label><label>Квартир на поверсі<input id="hPer" type="number" inputmode="numeric" min="1" max="8" required></label></div>
-    <div class="row"><label>Перша квартира<input id="hFirst" type="number" inputmode="numeric" min="1" max="2000" required></label><label>З якого поверху<input id="hFrom" type="number" inputmode="numeric" min="1" max="5" required></label></div>
+    <div class="row"><label>Перша квартира<input id="hFirst" type="number" inputmode="numeric" min="1" max="2000" required></label></div>
+    <div><label id="fromLbl">З якого поверху починаються квартири</label><div id="froms" role="group" aria-labelledby="fromLbl"></div><input id="hFrom" type="hidden"><p id="fromHint"></p></div>
     <p class="warn" id="houseWarn" role="alert" hidden></p>
     <div class="row"><button type="button" id="del">Видалити</button><button class="main">Зберегти</button></div>
   </form>
@@ -310,7 +314,7 @@ function crewOf(h) {
 }
 // поверхи роздаємо по колу згори вниз; у наступному під'їзді коло продовжується
 function floorMan(h, f) {
-  const { crew, active } = crewOf(h), i = h.floors - f + (h.ent - 1) * (h.floors - h.from + 1);
+  const { crew, active } = crewOf(h), i = h.floors - f + Math.max(0, h.ent - 1) * (h.floors - h.from + 1);
   const o = active.find(p => p.id === state[`e:${h.id}:${f}`]?.id), p = crew[i % crew.length];
   return o || (p?.on ? p : active[i % active.length]);
 }
@@ -416,7 +420,7 @@ function renderQueue(h) {
 /* ---------- екран ---------- */
 const houses = () => Object.entries(state).filter(([k]) => k[0] === 'b').map(([k, v]) => ({ id: k.slice(2), ...v }))
   .sort((a, b) => a.name.localeCompare(b.name, 'uk', { numeric: true }) || a.ent - b.ent);
-const title = h => `${h.name}, під'їзд ${h.ent}`;
+const title = h => (h.ent ? `${h.name}, під'їзд ${h.ent}` : h.name);
 const last = h => h.first + (h.floors - h.from + 1) * h.per - 1;
 
 function render() {
@@ -456,6 +460,7 @@ function render() {
       const lab = el('button', { className: 'fl' + (man?.id === me.id ? ' my' : ''), disabled: !man, onclick: () => put({ ...freeze(h), ...setFloor(h, f, on[(on.findIndex(p => p.id === man.id) + 1) % on.length].id) }) }, 'Поверх ' + f, el('b', { textContent: man ? man.name : '' }));
       wall.append(el('div', { className: 'floor' }, lab, row));
     }
+    for (let f = h.from - 1; f >= 1; f--) wall.append(el('div', { className: 'none', textContent: `Поверх ${f}: квартир немає` }));
     wall.append(el('div', { className: 'door' }));
     $('house').replaceChildren(el('div', { className: 'roof' }), wall, el('div', { className: 'ground' }));
     if (focus) $('house').querySelector(`[data-flat="${focus}"]`)?.focus({ preventScroll: true });
@@ -587,23 +592,36 @@ function openHouse(h) {
   editing = h?.id || null; confirmDel = false;
   const p = houses().find(x => x.id === cur);
   // новий під'їзд продовжує нумерацію поточного
-  const v = h || (p ? { ...p, ent: p.ent + 1, first: last(p) + 1 } : { name: '', ent: 1, floors: 5, per: 4, first: 1, from: 1 });
+  const v = h || (p && !p.ent ? { ...p, name: '', first: 1 } : p ? { ...p, ent: p.ent + 1, first: last(p) + 1 } : { name: '', ent: 1, floors: 5, per: 4, first: 1, from: 1 });
   $('houseTitle').textContent = h ? "Змінити під'їзд" : "Новий під'їзд";
-  $('hName').value = v.name; $('hEnt').value = v.ent; $('hFloors').value = v.floors; $('hPer').value = v.per; $('hFirst').value = v.first; $('hFrom').value = v.from;
-  $('houseWarn').hidden = true; $('hFrom').setCustomValidity(''); $('del').hidden = !h; $('del').textContent = 'Видалити'; $('houseDlg').showModal();
+  $('hName').value = v.name; $('hEnt').value = v.ent || ''; $('hFloors').value = v.floors; $('hPer').value = v.per; $('hFirst').value = v.first; setFrom(v.from); showEnt();
+  $('houseWarn').hidden = true; $('del').hidden = !h; $('del').textContent = 'Видалити'; $('houseDlg').showModal();
 }
 $('edit').onclick = () => openHouse(houses().find(h => h.id === cur));
-$('hFloors').oninput = $('hFrom').oninput = () => $('hFrom').setCustomValidity(+$('hFrom').value > +$('hFloors').value ? 'Більше, ніж поверхів у будинку' : '');
+let prevEnt = 1;
+function setFrom(n) {
+  $('hFrom').value = n;
+  for (const b of $('froms').children) b.setAttribute('aria-pressed', +b.textContent === +n);
+  $('fromHint').textContent = n > 1 ? `Поверхи нижче ${n}-го без квартир, їх пропускаємо.` : 'Якщо на першому магазини або немає квартир, вибери 2.';
+}
+function showEnt() { $('noEnt').setAttribute('aria-pressed', !$('hEnt').value); if ($('hEnt').value) prevEnt = $('hEnt').value; }
+$('froms').append(...[1, 2, 3, 4, 5].map(n => el('button', { type: 'button', textContent: n, onclick: () => setFrom(n) })));
+$('hEnt').oninput = showEnt;
+$('noEnt').onclick = () => { $('hEnt').value = $('hEnt').value ? '' : prevEnt; showEnt(); };
 $('houseForm').onsubmit = e => {
   e.preventDefault();
   const bad = t => { $('houseWarn').textContent = t; $('houseWarn').hidden = false; };
   const nh = { first: +$('hFirst').value, floors: +$('hFloors').value, from: +$('hFrom').value, per: +$('hPer').value };
+  if (nh.from > nh.floors) return bad(`У будинку ${nh.floors} пов., а квартири починаються з ${nh.from}-го. Перевір числа.`);
   const name = $('hName').value.trim(); if (!name) return bad('Напиши назву будинку.');
   const lost = flatsList().map(([k]) => k.split(':')).filter(([, b, n]) => b === editing && (+n < nh.first || +n > last(nh))).map(x => +x[2]).sort((a, b) => a - b);
   if (lost.length) return bad(`Не вміщаються квартири із записами: ${lost.join(', ')}. Перевір числа.`);
   if (houses().some(h => h.id !== editing && h.name.toLowerCase() === name.toLowerCase() && h.ent === +$('hEnt').value)) return bad("Такий під'їзд уже є.");
+  // правка посеред обходу не роздає поверхи заново
+  const was = houses().find(h => h.id === editing), pins = {};
+  if (was && state['c:' + was.id]) for (let f = Math.max(nh.from, was.from); f <= Math.min(nh.floors, was.floors); f++) Object.assign(pins, setFloor(was, f, floorMan(was, f).id));
   cur = editing || rnd(6);
-  put({ ['b:' + cur]: { name: $('hName').value.trim(), ent: +$('hEnt').value, floors: +$('hFloors').value, per: +$('hPer').value, first: +$('hFirst').value, from: +$('hFrom').value, t: Date.now() } });
+  put({ ...pins, ['b:' + cur]: { name: $('hName').value.trim(), ent: +$('hEnt').value, floors: +$('hFloors').value, per: +$('hPer').value, first: +$('hFirst').value, from: +$('hFrom').value, t: Date.now() } });
   $('houseDlg').close();
 };
 $('del').onclick = () => {
